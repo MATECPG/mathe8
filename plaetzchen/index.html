@@ -342,34 +342,53 @@ function renderTin() {
 }
 renderTin();
 
-// ===== Verbindung zur Klassen-Dose (Raumcode, über den Vermittlungsserver) =====
-let peer = null, room = null, lastAck = 0, hbT = null;
+// ===== Verbindung zur Klassen-Dose =====
+// Zwei Wege gleichzeitig: (1) Nachrichten über den Vermittlungsserver, (2) direkte WebRTC-Verbindung.
+// Ein Weg genügt; Zählerstände sind absolut, doppelt ankommen schadet nicht.
+let peer = null, room = null, lastAck = 0, hbT = null, conn = null, retryT = null, openT = null;
 function setStatus(cls, txt) { const p = $("status"); p.classList.remove("hidden", "ok", "bad"); if (cls) p.classList.add(cls); $("stxt").textContent = txt; }
-function sendState() { if (room) relaySend(peer, PREFIX + room, { t: "st", id: devId, c: S.c, s: S.s }); }
+const linked = () => (conn && conn.open) || (lastAck && Date.now() - lastAck < 30000);
+function bad(txt) { if (!linked()) setStatus("bad", txt); }
+function sendState() {
+  if (!room) return;
+  const m = { t: "st", id: devId, c: S.c, s: S.s };
+  relaySend(peer, PREFIX + room, m);
+  if (conn && conn.open) try { conn.send(m); } catch (e) {}
+}
+function gotHost(d) { setStatus("ok", "verbunden mit Raum " + room); onHost(d); }
 function join(code) {
-  room = code; lastAck = 0; setStatus("", "verbinde mit Raum " + room + " …");
+  if (room !== code) { lastAck = 0; try { if (conn) conn.close(); } catch (e) {} conn = null; }
+  room = code; setStatus("", "verbinde mit Raum " + room + " …");
   if (typeof Peer === "undefined") { setStatus("bad", "offline – Plätzchen zählen trotzdem"); return; }
   if (!peer) {
-    peer = new Peer(PREFIX + "k" + Math.random().toString(36).slice(2, 12), peerOpts());
-    relayListen(peer, (d, src) => {
-      if (src !== PREFIX + room) return;
-      lastAck = Date.now(); setStatus("ok", "verbunden mit Raum " + room); onHost(d);
-    });
-    peer.on("open", sendState);
-    peer.on("disconnected", () => { setStatus("bad", "Verbindung weg – versuche erneut …"); setTimeout(() => { try { if (peer.disconnected && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 2000); });
+    peer = new Peer(peerOpts());
+    try { relayListen(peer, (d, src) => { if (src === PREFIX + room) { lastAck = Date.now(); gotHost(d); } }); } catch (e) {}
+    peer.on("open", () => { sendState(); connect(); });
+    peer.on("disconnected", () => { bad("Verbindung weg – versuche erneut …"); setTimeout(() => { try { if (peer.disconnected && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 2000); });
     peer.on("error", (e) => {
-      if (e.type === "peer-unavailable") setStatus("bad", "Raum " + room + " nicht gefunden – tippe hier");
-      else if (e.type === "unavailable-id") { try { peer.destroy(); } catch (x) {} peer = null; join(room); }
-      else if (["network", "server-error", "socket-error", "socket-closed"].includes(e.type)) setStatus("bad", "offline – Plätzchen zählen trotzdem");
+      if (e.type === "peer-unavailable") { bad("Raum " + room + " nicht gefunden – tippe hier"); retry(5000); }
+      else if (["network", "server-error", "socket-error", "socket-closed"].includes(e.type)) { bad("offline – Plätzchen zählen trotzdem"); retry(5000); }
     });
-    // Lebenszeichen: Stand alle 10 s schicken, damit die Tafel weiß, wer dabei ist
     hbT = setInterval(() => {
-      if (!peer) return;
       if (peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} }
       sendState();
-      if (lastAck && Date.now() - lastAck > 30000) setStatus("bad", "keine Antwort von der Tafel – versuche erneut …");
+      if (!linked()) setStatus("bad", "keine Verbindung zur Tafel – versuche erneut …");
     }, 10000);
-  } else sendState();
+  } else { sendState(); connect(); }
+}
+function retry(ms) { clearTimeout(retryT); retryT = setTimeout(connect, ms); }
+function connect() {
+  clearTimeout(retryT);
+  if (!peer || !room || peer.disconnected || peer.destroyed) return;
+  if (conn && conn.open) return;
+  try { if (conn) conn.close(); } catch (e) {}
+  const c = peer.connect(PREFIX + room, { reliable: true }); conn = c;
+  clearTimeout(openT);
+  openT = setTimeout(() => { if (!c.open) { try { c.close(); } catch (e) {} retry(8000); } }, 15000);
+  c.on("open", () => { clearTimeout(openT); gotHost({}); sendState(); });
+  c.on("data", gotHost);
+  c.on("close", () => { if (conn === c) { conn = null; bad("Verbindung weg – versuche erneut …"); retry(5000); } });
+  c.on("error", () => {});
 }
 function onHost(d) {
   if (!d || typeof d !== "object") return;

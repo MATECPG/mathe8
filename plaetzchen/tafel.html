@@ -2480,12 +2480,12 @@ function drawCookies(n) {
 }
 
 // ===== Zustand: nur Zahlen pro anonymem Gerät, nichts wird gespeichert =====
-const devs = new Map(); // devId -> {c, s, pid, seen}
+const devs = new Map(); // devId -> {c, s, pid, conn, seen}
 let goal = 150, running = true, reached = false;
 let round = store("plz-round-host") || Math.random().toString(36).slice(2, 8); store("plz-round-host", round);
 function render() {
   let c = 0, s = 0, on = 0; const now = Date.now();
-  devs.forEach((d) => { c += d.c; s += d.s; if (now - d.seen < 35000) on++; });
+  devs.forEach((d) => { c += d.c; s += d.s; if (now - d.seen < 35000 || (d.conn && d.conn.open)) on++; });
   $("tot").textContent = c; $("stars").textContent = s; $("devs").textContent = on;
   $("goalbox").classList.toggle("hidden", !goal);
   // ohne Ziel füllt sich die Dose langsam weiter, wird aber nie ganz voll
@@ -2496,25 +2496,34 @@ function render() {
   if (c < goal) reached = false;
 }
 setInterval(render, 5000);
-function broadcast(msg) { msg.round = round; const now = Date.now(); devs.forEach((d) => { if (now - d.seen < 120000) relaySend(peer, d.pid, msg); }); }
+function broadcast(msg) { msg.round = round; devs.forEach((d) => { if (d.pid) relaySend(peer, d.pid, msg); if (d.conn && d.conn.open) try { d.conn.send(msg); } catch (e) {} }); }
 
 // ===== Raum öffnen (PeerJS-Vermittlungsserver, kostenlos, ohne Konto) =====
 let peer = null, code = store("plz-code"), triesSame = 0;
 const newCode = () => String(1000 + Math.floor(Math.random() * 9000));
 if (!code) code = newCode();
 function net(cls, t) { const n = $("net"); n.className = "pill " + (cls || ""); $("ntxt").textContent = t; }
-function onKid(d, src) {
+function onKid(d, src, conn) {
   if (!d || d.t !== "st" || typeof d.id !== "string") return;
   const c = Math.max(0, Math.min(9999, Math.floor(+d.c || 0))), s = Math.max(0, Math.min(9999, Math.floor(+d.s || 0)));
-  devs.set(d.id, { c, s, pid: src, seen: Date.now() });
-  relaySend(peer, src, { t: running ? "go" : "stop", round });
+  const old = devs.get(d.id) || {};
+  devs.set(d.id, { c, s, pid: src || old.pid, conn: conn || old.conn, seen: Date.now() });
+  if (src) relaySend(peer, src, { t: running ? "go" : "stop", round });
   render();
+}
+function onConn(conn) {
+  // direkter Weg (WebRTC), falls er im Netz funktioniert; auch für noch zwischengespeicherte alte Spielseiten
+  conn.on("open", () => { try { conn.send({ t: running ? "go" : "stop", round }); } catch (e) {} });
+  conn.on("data", (d) => onKid(d, null, conn));
+  conn.on("close", () => render());
+  conn.on("error", () => {});
 }
 function openRoom() {
   if (typeof Peer === "undefined") { net("bad", "Keine Internetverbindung"); return; }
   $("code").textContent = code; showQR();
   peer = new Peer(PREFIX + code, peerOpts());
-  relayListen(peer, onKid);
+  try { relayListen(peer, (d, src) => onKid(d, src, null)); } catch (e) {}
+  peer.on("connection", onConn);
   peer.on("open", () => { store("plz-code", code); triesSame = 0; net("ok", "Raum ist offen"); });
   peer.on("disconnected", () => { net("bad", "Verbindung unterbrochen – verbinde neu …"); setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
   peer.on("error", (e) => {
