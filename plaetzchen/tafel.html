@@ -2433,6 +2433,14 @@ const COOKIE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hi
 <symbol id="ck3" viewBox="0 0 40 40"><g filter="url(#wc)"><circle cx="20" cy="20" r="17" fill="url(#gB)"/><circle cx="20" cy="20" r="6.5" fill="url(#gJ)"/><circle cx="18" cy="18" r="1.8" fill="#fff" opacity=".5"/><g fill="#fff" opacity=".55"><circle cx="9" cy="16" r=".9"/><circle cx="29" cy="12" r=".9"/><circle cx="30" cy="26" r=".9"/><circle cx="12" cy="28" r=".9"/></g></g></symbol>
 </defs></svg>`;
 const cookie = (k, cls = "") => `<svg class="ck ${cls}" viewBox="0 0 40 40" aria-hidden="true"><use href="#ck${k % 4}"/></svg>`;
+// Nachrichten laufen über die Websocket-Verbindung zum Vermittlungsserver, nicht über eine
+// direkte WebRTC-Verbindung. So klappt es auch in Schul-WLANs, die direkte Verbindungen blocken.
+function relaySend(peer, dst, msg) {
+  try { if (peer && peer.socket && !peer.disconnected && !peer.destroyed) peer.socket.send({ type: "CANDIDATE", dst, payload: { plz: msg } }); } catch (e) {}
+}
+function relayListen(peer, fn) {
+  peer.socket.on("message", (m) => { if (m && m.type === "CANDIDATE" && m.payload && m.payload.plz && typeof m.src === "string") fn(m.payload.plz, m.src); });
+}
 
 const $ = (id) => document.getElementById(id);
 $("defs").innerHTML = COOKIE_DEFS;
@@ -2472,12 +2480,12 @@ function drawCookies(n) {
 }
 
 // ===== Zustand: nur Zahlen pro anonymem Gerät, nichts wird gespeichert =====
-const devs = new Map(); // devId -> {c, s, conn}
+const devs = new Map(); // devId -> {c, s, pid, seen}
 let goal = 150, running = true, reached = false;
 let round = store("plz-round-host") || Math.random().toString(36).slice(2, 8); store("plz-round-host", round);
 function render() {
-  let c = 0, s = 0, on = 0;
-  devs.forEach((d) => { c += d.c; s += d.s; if (d.conn && d.conn.open) on++; });
+  let c = 0, s = 0, on = 0; const now = Date.now();
+  devs.forEach((d) => { c += d.c; s += d.s; if (now - d.seen < 35000) on++; });
   $("tot").textContent = c; $("stars").textContent = s; $("devs").textContent = on;
   $("goalbox").classList.toggle("hidden", !goal);
   // ohne Ziel füllt sich die Dose langsam weiter, wird aber nie ganz voll
@@ -2487,20 +2495,27 @@ function render() {
   if (goal && c >= goal && !reached) { reached = true; $("done").classList.add("show"); setTimeout(() => $("done").classList.remove("show"), 4500); }
   if (c < goal) reached = false;
 }
-function broadcast(msg) { msg.round = round; devs.forEach((d) => { if (d.conn && d.conn.open) try { d.conn.send(msg); } catch (e) {} }); pending.forEach((c) => { if (c.open) try { c.send(msg); } catch (e) {} }); }
-const pending = new Set();
+setInterval(render, 5000);
+function broadcast(msg) { msg.round = round; const now = Date.now(); devs.forEach((d) => { if (now - d.seen < 120000) relaySend(peer, d.pid, msg); }); }
 
-// ===== Raum öffnen (PeerJS, kostenlos, ohne Konto) =====
+// ===== Raum öffnen (PeerJS-Vermittlungsserver, kostenlos, ohne Konto) =====
 let peer = null, code = store("plz-code"), triesSame = 0;
 const newCode = () => String(1000 + Math.floor(Math.random() * 9000));
 if (!code) code = newCode();
 function net(cls, t) { const n = $("net"); n.className = "pill " + (cls || ""); $("ntxt").textContent = t; }
+function onKid(d, src) {
+  if (!d || d.t !== "st" || typeof d.id !== "string") return;
+  const c = Math.max(0, Math.min(9999, Math.floor(+d.c || 0))), s = Math.max(0, Math.min(9999, Math.floor(+d.s || 0)));
+  devs.set(d.id, { c, s, pid: src, seen: Date.now() });
+  relaySend(peer, src, { t: running ? "go" : "stop", round });
+  render();
+}
 function openRoom() {
   if (typeof Peer === "undefined") { net("bad", "Keine Internetverbindung"); return; }
   $("code").textContent = code; showQR();
   peer = new Peer(PREFIX + code, peerOpts());
+  relayListen(peer, onKid);
   peer.on("open", () => { store("plz-code", code); triesSame = 0; net("ok", "Raum ist offen"); });
-  peer.on("connection", onConn);
   peer.on("disconnected", () => { net("bad", "Verbindung unterbrochen – verbinde neu …"); setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
   peer.on("error", (e) => {
     if (e.type === "unavailable-id") {
@@ -2513,19 +2528,6 @@ function openRoom() {
       setTimeout(() => { try { if (peer.disconnected && !peer.destroyed) peer.reconnect(); } catch (x) {} }, 4000);
     }
   });
-}
-function onConn(conn) {
-  pending.add(conn);
-  conn.on("open", () => { try { conn.send({ t: running ? "go" : "stop", round }); } catch (e) {} });
-  conn.on("data", (d) => {
-    if (!d || d.t !== "st" || typeof d.id !== "string") return;
-    const c = Math.max(0, Math.min(9999, Math.floor(+d.c || 0))), s = Math.max(0, Math.min(9999, Math.floor(+d.s || 0)));
-    const old = devs.get(d.id);
-    if (old && old.conn && old.conn !== conn) try { old.conn.close(); } catch (e) {}
-    devs.set(d.id, { c, s, conn }); pending.delete(conn); render();
-  });
-  conn.on("close", () => { pending.delete(conn); render(); });
-  conn.on("error", () => {});
 }
 function showQR() {
   const u = new URL("./", location.href); u.search = ""; u.searchParams.set("raum", code);
