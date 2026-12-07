@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strecken und Spiegeln – Lernseite 3.2</title><style>:root { --sage:#6F8F72; --sage-d:#4E6B52; --sage-l:#EDF3EC; --berry:#B8433A; --berry-l:#F8E9E6; --gold:#E2B64E; --gold-l:#FBF3DC; --cream:#FBF7EE; --ink:#24302A; --line:#E6DCC6; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:"Nunito Sans","Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif; font-size:19px; line-height:1.5; color:var(--ink); background:var(--cream); }
+header { max-width:920px; margin:0 auto; padding:16px 16px 4px; }
+.hd { display:flex; align-items:center; gap:14px; }
+.hd h1 { flex:1; margin:6px 0; font-size:27px; line-height:1.25; background:#fff; border:2px solid var(--sage); border-radius:10px; padding:10px 14px; text-align:center; }
+.hd h1 small { display:block; font-size:17px; font-weight:600; color:var(--sage-d); }
+.blob { width:64px; height:64px; flex:none; }
+.sub { text-align:center; margin:6px 0 8px; color:#4b554f; }
+.stars { color:var(--gold); letter-spacing:2px; }
+nav { position:sticky; top:0; z-index:10; background:var(--cream); border-bottom:3px solid var(--berry); padding:8px 6px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+nav a { text-decoration:none; color:var(--sage-d); background:var(--sage-l); border:2px solid var(--sage); padding:4px 10px; border-radius:8px; font-weight:700; font-size:16px; }
+nav a.locked { opacity:.35; pointer-events:none; }
+nav a.done { background:var(--berry); border-color:var(--berry); color:#fff; }
+nav a.done::after { content:" ✓"; }
+main { max-width:920px; margin:0 auto; padding:0 16px 60px; }
+section { margin-top:28px; scroll-margin-top:70px; }
+section.locked, .step.hidden { display:none !important; }
+h2 { background:#fff; border-left:8px solid var(--berry); border-radius:4px; box-shadow:0 1px 0 var(--line); font-size:22px; margin:0 0 10px; padding:6px 12px; }
+h2 .nr { color:var(--berry); margin-right:8px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:10px 0; }
+.step { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:12px 0; }
+.step.solved { background:var(--sage-l); border-color:#cfe0cd; }
+.merk { border:2px solid var(--sage); border-radius:10px; padding:12px 18px; margin:12px 0; background:var(--sage-l); }
+.merk .lbl { color:var(--sage-d); font-weight:800; }
+.merk .lbl::before { content:"★ "; color:var(--gold); }
+.warn { border-left:6px solid var(--berry); background:var(--berry-l); padding:8px 14px; border-radius:6px; margin:10px 0; }
+.op { font-weight:800; }
+.hint { display:none; border-left:5px solid var(--gold); background:var(--gold-l); padding:8px 12px; margin:8px 0; border-radius:4px; }
+.hint.show { display:block; }
+.fb { font-weight:700; margin-left:8px; }
+.ok { color:var(--sage-d); } .no { color:var(--berry); }
+button { font:inherit; font-size:17px; font-weight:700; cursor:pointer; border-radius:9px; border:2px solid var(--sage-d); background:var(--sage-d); color:#fff; padding:7px 16px; margin:4px 4px 4px 0; touch-action:manipulation; }
+button:disabled { opacity:.5; cursor:default; }
+button.tipbtn { background:var(--gold-l); color:#6b5200; border-color:var(--gold); font-size:15px; padding:4px 12px; }
+button.next { display:block; margin:14px auto 0; background:var(--berry); border-color:var(--berry); }
+input.num { font:inherit; width:4.6em; padding:3px 6px; border:2px solid #9aa39d; border-radius:7px; text-align:center; background:#fff; }
+input.num.right { border-color:var(--sage-d); background:#E3EFE1; }
+input.num.wrong { border-color:var(--berry); background:#FBE3E0; }
+select { font:inherit; font-size:17px; padding:3px 4px; border:2px solid #9aa39d; border-radius:7px; background:#fff; max-width:100%; }
+select.right { border-color:var(--sage-d); background:#E3EFE1; } select.wrong { border-color:var(--berry); background:#FBE3E0; }
+input[type=checkbox] { width:22px; height:22px; vertical-align:middle; accent-color:var(--sage-d); margin-right:8px; }
+input[type=range] { width:100%; max-width:380px; accent-color:var(--berry); height:34px; }
+.frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.1; margin:0 2px; }
+.frac > span:first-child { border-bottom:1.6px solid currentColor; padding:0 3px; }
+.term { white-space:nowrap; }
+.qrow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 4px; margin:8px 0; }
+.row { display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; }
+.graph { width:100%; max-width:380px; background:#fff; border:1px solid #d8d2c2; border-radius:8px; touch-action:none; }
+.mini { width:100%; max-width:250px; }
+.ctrl { flex:1; min-width:250px; }
+.live { font-size:26px; font-weight:800; margin:6px 0; }
+.live .par { color:var(--berry); }
+.opts { display:flex; flex-wrap:wrap; gap:10px; margin:8px 0; }
+.opts button { background:#fff; color:var(--ink); border:2px solid #b9c2bb; font-size:21px; min-width:110px; padding:6px 14px; }
+.opts button.right { border-color:var(--sage-d); background:#E3EFE1; }
+.opts button.wrong { border-color:var(--berry); background:#FBE3E0; }
+.q8 { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+.check li { margin:8px 0; list-style:none; }
+.check { padding-left:4px; }
+.done-banner { display:none; font-weight:800; color:#fff; background:var(--sage-d); border-radius:10px; padding:12px 16px; margin-top:12px; text-align:center; font-size:21px; }
+.done-banner.show { display:block; }
+.popup[hidden] { display:none; }
+.popup { position:fixed; inset:0; background:rgba(20,30,20,.45); display:flex; align-items:center; justify-content:center; z-index:100; padding:16px; }
+.popup .box { background:#fff; border-radius:14px; max-width:500px; padding:22px 24px; box-shadow:0 10px 30px rgba(0,0,0,.25); border-top:8px solid var(--berry); }
+.popup h3 { margin:0 0 8px; font-size:1.3em; }
+.teacher-bar { background:var(--gold); color:#3b2d00; text-align:center; font-weight:800; padding:6px; }
+footer { text-align:center; color:#777; font-size:14px; padding:20px; }
+@media (max-width:620px) { body { font-size:17px; } .hd h1 { font-size:21px; } .blob { width:40px; height:40px; } }
+</style></head>
+<body data-key="hyp-teil3">
+<header><div class="hd"><svg class="blob" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="wc" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#E2B64E" stop-opacity=".85"/><stop offset="1" stop-color="#E2B64E" stop-opacity=".25"/></radialGradient></defs><path d="M10 34c-2-14 10-25 24-24s23 9 21 23-13 22-26 21S12 46 10 34z" fill="url(#wc)"/><path d="M14 52 C20 38, 24 30, 30 30 M34 34 C40 34, 44 26, 52 12" stroke="#4E6B52" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg><h1>Strecken und Spiegeln<small>3.2 Hyperbeln · Teil 3 <span class="stars">★★★</span></small></h1></div>
+<p class="sub">Arbeite die Stationen der Reihe nach durch. Am Ende bereitest du deine Erklärung für die Dreiergruppe vor.</p></header>
+<nav id="nav"><a href="#s1" data-s="1">1 Entdecken</a><a href="#s2" data-s="2" class="locked">2 Merksatz</a><a href="#s3" data-s="3" class="locked">3 Zuordnen</a><a href="#s4" data-s="4" class="locked">4 Punkte</a><a href="#s5" data-s="5" class="locked">5 Anwenden</a><a href="#s6" data-s="6" class="locked">6 Check</a><a href="#s7" data-s="7" class="locked">7 Erklären</a></nav>
+<main><div class="popup" id="popup" role="dialog" aria-modal="true" hidden><div class="box"><h3>📝 Lege dir einen Zettel bereit</h3><p>Du wirst auf dieser Seite <b>Expertin oder Experte</b> für deinen Teil. Am Freitag <span class="op">erklärst</span> du ihn deiner Dreiergruppe.</p><p><span class="op">Notiere</span> dir deshalb beim Arbeiten: die wichtigsten Begriffe, eine Skizze und ein Beispiel.</p><p>Die nächste Station erscheint, sobald du die vorige gelöst hast. Bei 💡 gibt es Tipps.</p><button id="popOk">Verstanden, los geht's</button></div></div><section id="s1" data-s="1" class=""><h2><span class="nr">Station 1</span>Entdecken mit dem Schieberegler</h2><div class="card"><div class="row"><svg class="graph" id="gx"></svg><div class="ctrl">
+<div class="live" id="live"></div>
+<label for="sl"><b>a</b> = <b class="par" id="pv"></b></label><br><input type="range" id="sl" min="-4" max="4" step="0.5" value="1">
+<p style="font-size:16px">Grau gestrichelt: Graph von <span class="term"><span class="frac"><span>1</span><span>x</span></span></span><br><span style="color:#B8433A">Rot gestrichelt: Asymptoten</span></p></div></div></div><div class="step" id="a1"><p><b>a)</b> <span class="op">Stelle</span> a = 3 <span class="op">ein</span>. Der graue Punkt B(1 | 1) liegt auf dem Graphen von <span class="term"><span class="frac"><span>1</span><span>x</span></span></span>.</p><div class="qrow">Auf dem neuen Graphen liegt der Punkt A(1 | <input class="num" data-ans="3" autocomplete="off" autocapitalize="off" spellcheck="false">).</div><div class="qrow">Der Graph wird in y-Richtung mit dem Faktor <input class="num" data-ans="3" autocomplete="off" autocapitalize="off" spellcheck="false"> <select data-ans="gestreckt"><option value="">…</option><option>gestreckt</option><option>gestaucht</option><option>verschoben</option></select>.</div><div><button data-check="a1">Prüfen</button><span class="fb" id="fb-a1"></span></div><div class="hint" id="h-a1">Lies den y-Wert des roten Punkts A ab. Jeder y-Wert wird mit a multipliziert.</div></div><div class="step hidden" id="a2"><p><b>b)</b> <span class="op">Stelle</span> a = 0,5 <span class="op">ein</span>.</p><div class="qrow">A(1 | <input class="num" data-ans="0.5" autocomplete="off" autocapitalize="off" spellcheck="false">). Der Graph wird mit dem Faktor 0,5 <select data-ans="gestaucht"><option value="">…</option><option>gestreckt</option><option>gestaucht</option><option>gespiegelt</option></select>.</div><div><button data-check="a2">Prüfen</button><span class="fb" id="fb-a2"></span></div><div class="hint" id="h-a2">Der Punkt A liegt jetzt näher an der x-Achse als B. Der Graph wird also flacher, zur x-Achse hin zusammengedrückt.</div></div><div class="step hidden" id="a3"><p><b>c)</b> <span class="op">Stelle</span> a = −3 <span class="op">ein</span>.</p><div class="qrow">A(1 | <input class="num" data-ans="-3" autocomplete="off" autocapitalize="off" spellcheck="false">). Der Graph wird mit dem Faktor 3 gestreckt und an der <select data-ans="x-Achse"><option value="">…</option><option>x-Achse</option><option>y-Achse</option><option>Geraden y = x</option></select> gespiegelt.</div><div class="qrow">Er verläuft jetzt im <select data-ans="II. und IV. Quadranten"><option value="">…</option><option>I. und III. Quadranten</option><option>II. und IV. Quadranten</option><option>I. und II. Quadranten</option></select>.</div><div><button data-check="a3">Prüfen</button><span class="fb" id="fb-a3"></span></div><div class="hint" id="h-a3">Vergleiche mit a = 3: Der Graph wird an der waagrechten Achse „umgeklappt“. Die Quadranten werden gegen den Uhrzeigersinn gezählt: I rechts oben, II links oben, III links unten, IV rechts unten.</div></div><div class="step hidden" id="a4"><p><b>d)</b> <span class="op">Gib</span> die Asymptoten von <span class="term">f(x) = <span class="frac"><span>−3</span><span>x</span></span></span> <span class="op">an</span>.</p><div class="qrow">senkrechte Asymptote: x = <input class="num" data-ans="0" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="qrow">waagrechte Asymptote: y = <input class="num" data-ans="0" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><button data-check="a4">Prüfen</button><span class="fb" id="fb-a4"></span></div><div class="hint" id="h-a4">Haben sich die roten Linien beim Verändern von a bewegt?</div></div></section><section id="s2" data-s="2" class="locked"><h2><span class="nr">Station 2</span>Merksatz lesen</h2><div class="step" id="b1"><div class="merk"><p class="lbl">Merksatz: Strecken und Spiegeln</p>
+<p>Bei der Funktion <span class="term">f(x) = <span class="frac"><span><b>a</b></span><span>x</span></span></span> (a ≠ 0) wird jeder y-Wert von <span class="term"><span class="frac"><span>1</span><span>x</span></span></span> mit a multipliziert.</p>
+<ul><li>Für <b>|a| &gt; 1</b> wird der Graph in y-Richtung mit dem Faktor |a| <b>gestreckt</b>, für <b>0 &lt; |a| &lt; 1</b> wird er <b>gestaucht</b>.</li>
+<li>Für <b>a &lt; 0</b> wird der Graph außerdem <b>an der x-Achse gespiegelt</b>. Er liegt dann im II. und IV. Quadranten.</li>
+<li><b>Ablesetrick:</b> Der Punkt <b>A(1 | a)</b> liegt immer auf dem Graphen.</li>
+<li>Die Asymptoten bleiben <b>x = 0</b> und <b>y = 0</b>, die Definitionsmenge bleibt <b>D = ℚ \ {0}</b>.</li></ul></div>
+<p><b>Beispiele</b> (gestrichelt grau: <span class="term"><span class="frac"><span>1</span><span>x</span></span></span>)</p>
+<div class="row"><div><span class="term">f₁(x) = <span class="frac"><span>1</span><span>x</span></span></span><br><svg class="graph mini" data-f="1,0,0" data-pt="1;1;A(1|1)"></svg></div><div><span class="term">f₂(x) = <span class="frac"><span>3</span><span>x</span></span></span><br><svg class="graph mini" data-f="3,0,0" data-base="1" data-pt="1;3;A(1|3)"></svg></div><div><span class="term">f₃(x) = <span class="frac"><span>−3</span><span>x</span></span></span><br><svg class="graph mini" data-f="-3,0,0" data-base="1" data-pt="1;-3;A(1|−3)"></svg></div></div><button class="read">Ich habe alles gelesen und mir Notizen gemacht ✓</button></div></section><section id="s3" data-s="3" class="locked"><h2><span class="nr">Station 3</span>Graph und Term zuordnen</h2><div class="step" id="c1"><p><b>a)</b> <span class="op">Ordne</span> dem Graphen den passenden Funktionsterm <span class="op">zu</span>.</p><svg class="graph mini" data-f="2,0,0"></svg><div class="opts"><button data-ok="1"><span class="term"><span class="frac"><span>2</span><span>x</span></span></span></button><button data-ok="0"><span class="term">− <span class="frac"><span>2</span><span>x</span></span></span></button><button data-ok="0"><span class="term"><span class="frac"><span>0,5</span><span>x</span></span></span></button><button data-ok="0"><span class="term"><span class="frac"><span>1</span><span>x</span></span> + 2</span></button></div><span class="fb" id="fb-c1"></span><div class="hint" id="h-c1">Lies den y-Wert bei x = 1 ab.</div></div><div class="step hidden" id="c2"><p><b>b)</b> <span class="op">Ordne</span> dem Graphen den passenden Funktionsterm <span class="op">zu</span>.</p><svg class="graph mini" data-f="-1,0,0"></svg><div class="opts"><button data-ok="0"><span class="term"><span class="frac"><span>1</span><span>x</span></span></span></button><button data-ok="0"><span class="term"><span class="frac"><span>1</span><span>x</span></span> − 1</span></button><button data-ok="1"><span class="term"><span class="frac"><span>−1</span><span>x</span></span></span></button><button data-ok="0"><span class="term"><span class="frac"><span>1</span><span>x − 1</span></span></span></button></div><span class="fb" id="fb-c2"></span><div class="hint" id="h-c2">Der Graph liegt im II. und IV. Quadranten. Welcher Term spiegelt?</div></div><div class="step hidden" id="c3"><p><b>c)</b> <span class="op">Ordne</span> dem Graphen den passenden Funktionsterm <span class="op">zu</span>.</p><svg class="graph mini" data-f="-4,0,0"></svg><div class="opts"><button data-ok="1"><span class="term"><span class="frac"><span>−4</span><span>x</span></span></span></button><button data-ok="0"><span class="term"><span class="frac"><span>−0,25</span><span>x</span></span></span></button><button data-ok="0"><span class="term"><span class="frac"><span>4</span><span>x</span></span></span></button><button data-ok="0"><span class="term"><span class="frac"><span>1</span><span>x</span></span> − 4</span></button></div><span class="fb" id="fb-c3"></span><div class="hint" id="h-c3">Lies den Punkt bei x = 1 ab. Achtung: Der Graph geht durch (1 | −4).</div></div></section><section id="s4" data-s="4" class="locked"><h2><span class="nr">Station 4</span>Punkte auf dem Graphen</h2><div class="step" id="d1"><p>Gegeben ist <span class="term">f(x) = <span class="frac"><span>a</span><span>x</span></span></span>.</p><p><b>a)</b> Der Punkt P(1 | 3) liegt auf dem Graphen. <span class="op">Gib</span> a <span class="op">an</span>.</p><div class="qrow">a = <input class="num" data-ans="3" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><button data-check="d1">Prüfen</button><span class="fb" id="fb-d1"></span></div><div class="hint" id="h-d1">Ablesetrick: A(1 | a) liegt auf dem Graphen.</div></div><div class="step hidden" id="d2"><p><b>b)</b> Der Punkt Q(−1 | −4) liegt auf dem Graphen. <span class="op">Berechne</span> a.</p><div class="qrow">a = <input class="num" data-ans="4" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><button data-check="d2">Prüfen</button><span class="fb" id="fb-d2"></span></div><div class="hint" id="h-d2">Setze ein: −4 = a : (−1). Welche Zahl geteilt durch −1 ergibt −4?</div></div><div class="step hidden" id="d3"><p><b>c)</b> Der Punkt P(2 | −3) liegt auf dem Graphen. <span class="op">Berechne</span> a.</p><div class="qrow">a = <input class="num" data-ans="-6" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><button data-check="d3">Prüfen</button><span class="fb" id="fb-d3"></span></div><div class="hint" id="h-d3">Setze ein: −3 = a : 2. Multipliziere beide Seiten mit 2.</div></div><div class="step hidden" id="d4"><p><b>d)</b> Es ist a = 2. <span class="op">Berechne</span> die x-Koordinate von R(x | 4).</p><div class="qrow">x = <input class="num" data-ans="0.5|1/2" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><button data-check="d4">Prüfen</button><span class="fb" id="fb-d4"></span></div><div class="hint" id="h-d4">4 = 2 : x. Durch welche Zahl musst du 2 teilen, damit 4 herauskommt?</div></div></section><section id="s5" data-s="5" class="locked"><h2><span class="nr">Station 5</span>Anwenden</h2><div class="step" id="e1"><p><b>a)</b> Der Graph von <span class="term"><span class="frac"><span>1</span><span>x</span></span></span> wird mit dem Faktor 1,5 gestreckt. Es entsteht der Graph von g. <span class="op">Gib</span> den Funktionsterm <span class="op">an</span>.</p><div class="qrow"><span class="term">g(x) = <span class="frac"><span><input class="num" data-ans="1.5" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:3em"></span><span>x</span></span></span></div><div><button data-check="e1">Prüfen</button><span class="fb" id="fb-e1"></span></div><div class="hint" id="h-e1">Der Streckfaktor wird zum Zähler.</div></div><div class="step hidden" id="e2"><p><b>b)</b> Der Graph von <span class="term"><span class="frac"><span>1</span><span>x</span></span></span> wird mit dem Faktor 0,25 gestaucht und an der x-Achse gespiegelt. <span class="op">Bestimme</span> a.</p><div class="qrow"><span class="term">g(x) = <span class="frac"><span><input class="num" data-ans="-0.25" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:4em"></span><span>x</span></span></span></div><div><button data-check="e2">Prüfen</button><span class="fb" id="fb-e2"></span></div><div class="hint" id="h-e2">Spiegeln an der x-Achse heißt: a wird negativ.</div></div><div class="step hidden" id="e3"><p><b>c)</b> <span class="op">Entscheide</span>: Schneidet der Graph von <span class="term">f(x) = <span class="frac"><span>−3</span><span>x</span></span></span> eine Koordinatenachse?</p><div class="qrow"><select data-ans="Nein, er schneidet keine Achse, weil x = 0 nicht erlaubt ist und a : x nie 0 wird."><option value="">…</option><option>Ja, die x-Achse bei x = −3.</option><option>Ja, die y-Achse bei y = −3.</option><option>Nein, er schneidet keine Achse, weil x = 0 nicht erlaubt ist und a : x nie 0 wird.</option></select></div><div><button data-check="e3">Prüfen</button><span class="fb" id="fb-e3"></span></div><div class="hint" id="h-e3">Kann ein Bruch mit dem Zähler −3 den Wert 0 haben? Darf man x = 0 einsetzen?</div></div><div class="step hidden" id="e4"><p><b>d) Für Schnelle:</b> Der Graph von <span class="term">f(x) = <span class="frac"><span>a</span><span>x</span></span></span> verläuft durch P(4 | 0,5). Ist der Graph gegenüber <span class="term"><span class="frac"><span>1</span><span>x</span></span></span> gestreckt oder gestaucht?</p><div class="qrow">a = <input class="num" data-ans="2" autocomplete="off" autocapitalize="off" spellcheck="false">, der Graph ist also <select data-ans="gestreckt"><option value="">…</option><option>gestreckt</option><option>gestaucht</option><option>nur gespiegelt</option></select>.</div><div><button data-check="e4">Prüfen</button><span class="fb" id="fb-e4"></span></div><div class="hint" id="h-e4">Setze ein: 0,5 = a : 4.</div></div></section><section id="s6" data-s="6" class="locked"><h2><span class="nr">Station 6</span>Check</h2><div class="step" id="q1"><p><span class="op">Beantworte</span> die Fragen. Deine Notizen helfen dir.</p><div class="q8">1. Was passiert mit dem Graphen von <span class="term"><span class="frac"><span>5</span><span>x</span></span></span> im Vergleich zu <span class="term"><span class="frac"><span>1</span><span>x</span></span></span>?<br><select data-ans="Streckung mit Faktor 5"><option value="">…</option><option>Streckung mit Faktor 5</option><option>Stauchung mit Faktor 5</option><option>Verschiebung um 5 nach oben</option><option>Spiegelung an der x-Achse</option></select></div><div class="q8">2. In welchen Quadranten verläuft der Graph von <span class="term"><span class="frac"><span>−2</span><span>x</span></span></span>?<br><select data-ans="II und IV"><option value="">…</option><option>I und III</option><option>II und IV</option><option>I und II</option><option>III und IV</option></select></div><div class="q8">3. Welche Asymptoten hat <span class="term"><span class="frac"><span>7</span><span>x</span></span></span>?<br><select data-ans="x = 0 und y = 0"><option value="">…</option><option>x = 0 und y = 0</option><option>x = 7 und y = 0</option><option>x = 0 und y = 7</option><option>x = −7 und y = 0</option></select></div><div class="q8">4. Der Graph geht durch A(1 | −0,5). Welcher Term passt?<br><select data-ans="−0,5/x"><option value="">…</option><option>−2/x</option><option>−0,5/x</option><option>0,5/x</option><option>1/x − 0,5</option></select></div><div><button data-check="q1">Prüfen</button><span class="fb" id="fb-q1"></span></div><div class="hint" id="h-q1">Lies im Merksatz bei Station 2 nach.</div></div></section><section id="s7" data-s="7" class="locked"><h2><span class="nr">Station 7</span>Erklärung vorbereiten</h2><div class="card"><p>Am Freitag bist du in deiner Dreiergruppe die Expertin oder der Experte für deinen Teil. Du hast etwa <b>4 Minuten</b>. Die anderen füllen dabei ihr Blatt aus.</p><p><span class="op">Bereite</span> deine Erklärung auf deinem Zettel <span class="op">vor</span> und hake ab:</p><ul class="check"><li><label><input type="checkbox"> Ich habe den Merksatz in <b>eigenen Worten</b> notiert.</label></li><li><label><input type="checkbox"> Ich habe eine <b>Skizze</b> vorbereitet: die Graphen von <span class="term"><span class="frac"><span>1</span><span>x</span></span></span>, <span class='term'><span class="frac"><span>3</span><span>x</span></span></span> und <span class='term'><span class="frac"><span>−3</span><span>x</span></span></span> mit dem Punkt A(1 | a).</label></li><li><label><input type="checkbox"> Ich kann den <b>Ablesetrick</b> A(1 | a) erklären und zeigen, wie man a aus einem Punkt berechnet.</label></li><li><label><input type="checkbox"> Ich habe eine <b>Prüffrage</b> für meine Gruppe, z. B. „Was passiert mit dem Graphen von <span class='term'><span class="frac"><span>−0,5</span><span>x</span></span></span>?“</label></li></ul><div class="warn"><b>Achtung, typischer Fehler:</b> <span class="frac"><span>−3</span><span>x</span></span> ist NICHT nach unten verschoben, sondern gestreckt und an der x-Achse gespiegelt. Die Asymptoten bleiben die Achsen.</div><div class="done-banner">🎉 Fertig! Du bist jetzt Expertin oder Experte für deinen Teil.</div></div></section></main>
+<footer>Mathe 8 · Lernseite 3.2 · <a href="./">Übersicht</a></footer>
+<script>"use strict";
+const $ = (id) => document.getElementById(id);
+const KEY = document.body.dataset.key;
+const TEACHER = /[?&#]lehrer/.test(location.href);
+const fmt = (v) => (Math.round(v * 1000) / 1000).toString().replace(".", ",").replace("-", "−");
+function readings(raw) {
+  let s = String(raw).trim().replace(/\s/g, "").replace(/[−–]/g, "-").replace(/^[xy]=/i, "");
+  if (/^-?\d+\/\d+$/.test(s)) { const [p, q] = s.split("/").map(Number); return [p / q]; }
+  s = s.replace(",", ".");
+  if (!/^[-+]?\d*\.?\d+$/.test(s)) return [];
+  return [Number(s)];
+}
+const matches = (raw, ans) => readings(raw).some((n) => Math.abs(n - ans) < 1e-6);
+const tries = {};
+
+// ---------- Fortschritt ----------
+function saved() { try { return Number(localStorage.getItem(KEY) || 1); } catch (e) { return 1; } }
+function save(n) { try { if (n > saved()) localStorage.setItem(KEY, String(n)); } catch (e) {} }
+
+function stepDone(step) {
+  step.classList.add("solved");
+  const sec = step.closest("section");
+  const steps = [...sec.querySelectorAll(".step")];
+  const nxt = steps.slice(steps.indexOf(step) + 1).find((s) => s.classList.contains("hidden"));
+  if (nxt) { nxt.classList.remove("hidden"); setTimeout(() => nxt.scrollIntoView({ behavior: "smooth", block: "nearest" }), 120); onShow(nxt); }
+  else if (!steps.slice(steps.indexOf(step) + 1).some((s) => !s.classList.contains("solved"))) finishStation(Number(sec.dataset.s));
+}
+function finishStation(n) {
+  const a = document.querySelector(`#nav a[data-s="${n}"]`); if (a) a.classList.add("done");
+  const sec = $("s" + (n + 1));
+  if (sec && sec.classList.contains("locked")) {
+    const b = document.createElement("button");
+    b.className = "next"; b.textContent = "Weiter zu Station " + (n + 1) + " ▸";
+    b.addEventListener("click", () => { b.remove(); unlockStation(n + 1); });
+    $("s" + n).appendChild(b);
+    setTimeout(() => b.scrollIntoView({ behavior: "smooth", block: "nearest" }), 150);
+  }
+}
+function unlockStation(n, scroll = true) {
+  const sec = $("s" + n); if (!sec) return;
+  sec.classList.remove("locked");
+  const a = document.querySelector(`#nav a[data-s="${n}"]`); if (a) a.classList.remove("locked");
+  save(n);
+  sec.querySelectorAll(".step:not(.hidden)").forEach(onShow);
+  if (scroll) setTimeout(() => sec.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+}
+function wrongTry(id) {
+  tries[id] = (tries[id] || 0) + 1;
+  if (tries[id] < 2) return;
+  const h = $("h-" + id); if (!h) return;
+  h.classList.add("show"); const b = h.previousElementSibling; if (b && b.classList.contains("tipbtn")) b.remove();
+}
+function checkBlock(id) {
+  const box = $(id);
+  const fields = box.querySelectorAll("input.num[data-ans], select[data-ans]");
+  let allOk = true, anyWrong = false;
+  fields.forEach((f) => {
+    const ok = f.tagName === "SELECT" ? f.value === f.dataset.ans : String(f.dataset.ans).split("|").some((a) => matches(f.value, Number(a)));
+    f.classList.toggle("right", ok);
+    f.classList.toggle("wrong", !ok && f.value !== "");
+    if (ok) f.disabled = true; else { allOk = false; if (f.value !== "") anyWrong = true; }
+  });
+  const fb = $("fb-" + id);
+  if (allOk) { fb.textContent = "✔ Richtig!"; fb.className = "fb ok"; return true; }
+  fb.textContent = anyWrong ? "Noch nicht ganz. Die roten Felder stimmen noch nicht." : "Fülle alle Felder aus.";
+  fb.className = "fb no";
+  if (anyWrong) wrongTry(id);
+  return false;
+}
+document.querySelectorAll("button[data-check]").forEach((b) => b.addEventListener("click", () => {
+  if (checkBlock(b.dataset.check)) { b.disabled = true; stepDone($(b.dataset.check)); }
+}));
+document.querySelectorAll("input.num[data-ans]").forEach((i) => i.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const b = i.closest(".step").querySelector("button[data-check]"); if (b && !b.disabled) b.click();
+}));
+// Auswahl-Knöpfe (Graph -> Term)
+document.querySelectorAll(".opts").forEach((box) => box.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+  const step = box.closest(".step");
+  if (step.classList.contains("solved")) return;
+  if (b.dataset.ok === "1") { b.classList.add("right"); box.querySelectorAll("button").forEach((x) => (x.disabled = x !== b)); $("fb-" + step.id).textContent = "✔ Richtig!"; $("fb-" + step.id).className = "fb ok"; stepDone(step); }
+  else { b.classList.add("wrong"); b.disabled = true; $("fb-" + step.id).textContent = "Schau noch einmal genau hin."; $("fb-" + step.id).className = "fb no"; wrongTry(step.id); }
+})));
+// Lesen
+document.querySelectorAll("button.read").forEach((b) => b.addEventListener("click", () => { b.disabled = true; stepDone(b.closest(".step")); }));
+// Erklär-Checkliste
+document.querySelectorAll(".check").forEach((ul) => ul.addEventListener("change", () => {
+  const all = [...ul.querySelectorAll("input")].every((i) => i.checked);
+  const ban = ul.parentElement.querySelector(".done-banner");
+  ban.classList.toggle("show", all);
+  if (all) { const sec = ul.closest("section"); const a = document.querySelector(`#nav a[data-s="${sec.dataset.s}"]`); if (a) a.classList.add("done"); }
+}));
+// Tipp-Knöpfe
+document.querySelectorAll(".hint").forEach((h) => {
+  const b = document.createElement("button"); b.className = "tipbtn"; b.type = "button"; b.textContent = "💡 Tipp";
+  b.addEventListener("click", () => { h.classList.add("show"); b.remove(); });
+  h.before(b);
+});
+
+// ---------- Koordinatensystem und Hyperbeln ----------
+const NS = "http://www.w3.org/2000/svg";
+const PLOT = { R: 6, u: 27, o: 180 };
+function el(svg, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  svg.appendChild(e); return e;
+}
+const X = (x) => PLOT.o + x * PLOT.u, Y = (y) => PLOT.o - y * PLOT.u;
+function axes(svg) {
+  svg.setAttribute("viewBox", "0 0 360 360");
+  svg.innerHTML = "";
+  const R = PLOT.R;
+  for (let i = -R; i <= R; i++) {
+    el(svg, "line", { x1: X(i), y1: Y(-R - 0.5), x2: X(i), y2: Y(R + 0.5), stroke: "#ECE6D8" });
+    el(svg, "line", { x1: X(-R - 0.5), y1: Y(i), x2: X(R + 0.5), y2: Y(i), stroke: "#ECE6D8" });
+  }
+  el(svg, "line", { x1: X(-R - 0.5), y1: Y(0), x2: X(R + 0.4), y2: Y(0), stroke: "#333", "stroke-width": 1.4 });
+  el(svg, "line", { x1: X(0), y1: Y(-R - 0.5), x2: X(0), y2: Y(R + 0.4), stroke: "#333", "stroke-width": 1.4 });
+  el(svg, "path", { d: `M${X(R + 0.6)} ${Y(0)} l-9 -4 v8 z`, fill: "#333" });
+  el(svg, "path", { d: `M${X(0)} ${Y(R + 0.6)} l-4 9 h8 z`, fill: "#333" });
+  for (let i = -R; i <= R; i += 2) if (i) {
+    el(svg, "text", { x: X(i), y: Y(0) + 17, "text-anchor": "middle", "font-size": 12, fill: "#555" }, fmt(i));
+    el(svg, "text", { x: X(0) - 6, y: Y(i) + 4, "text-anchor": "end", "font-size": 12, fill: "#555" }, fmt(i));
+  }
+  el(svg, "text", { x: X(R + 0.5), y: Y(0) - 8, "font-size": 14, "font-style": "italic" }, "x");
+  el(svg, "text", { x: X(0) + 8, y: Y(R + 0.4), "font-size": 14, "font-style": "italic" }, "y");
+  if (!svg.querySelector("clipPath")) {
+    const d = el(svg, "defs", {}); const cp = document.createElementNS(NS, "clipPath"); cp.id = "cp" + Math.random().toString(36).slice(2, 8);
+    const r = document.createElementNS(NS, "rect"); r.setAttribute("x", X(-R - 0.5)); r.setAttribute("y", Y(R + 0.5)); r.setAttribute("width", (2 * R + 1) * PLOT.u); r.setAttribute("height", (2 * R + 1) * PLOT.u);
+    cp.appendChild(r); d.appendChild(cp); svg.dataset.clip = cp.id;
+  }
+}
+function hyper(svg, a, b, c, color = "#3F7F4F", width = 3, dash = "") {
+  const pole = -b, lim = PLOT.R + 0.6, parts = [];
+  for (const [x0, x1] of [[-lim, pole - 0.0005], [pole + 0.0005, lim]]) {
+    if (x1 <= -lim || x0 >= lim) continue;
+    let d = "", started = false;
+    const n = 400;
+    for (let k = 0; k <= n; k++) {
+      const t = k / n;
+      // dichter an der Polstelle abtasten
+      const x = x0 < pole ? x0 + (x1 - x0) * (1 - Math.pow(1 - t, 3)) : x0 + (x1 - x0) * Math.pow(t, 3);
+      const y = a / (x + b) + c;
+      if (Math.abs(y) > 9) { if (started) break; continue; }
+      d += (started ? "L" : "M") + X(x).toFixed(1) + " " + Y(y).toFixed(1); started = true;
+    }
+    if (d) parts.push(d);
+  }
+  const p = el(svg, "path", { d: parts.join(" "), fill: "none", stroke: color, "stroke-width": width, "stroke-linecap": "round" });
+  if (dash) p.setAttribute("stroke-dasharray", dash);
+  if (svg.dataset.clip) p.setAttribute("clip-path", `url(#${svg.dataset.clip})`);
+  return p;
+}
+function asym(svg, b, c, color = "#B8433A") {
+  const R = PLOT.R + 0.5;
+  el(svg, "line", { x1: X(-b), y1: Y(-R), x2: X(-b), y2: Y(R), stroke: color, "stroke-width": 2, "stroke-dasharray": "6 5" });
+  el(svg, "line", { x1: X(-R), y1: Y(c), x2: X(R), y2: Y(c), stroke: color, "stroke-width": 2, "stroke-dasharray": "6 5" });
+}
+function dot(svg, x, y, label, color = "#B8433A") {
+  el(svg, "circle", { cx: X(x), cy: Y(y), r: 5, fill: color, stroke: "#fff", "stroke-width": 1.5 });
+  if (label) el(svg, "text", { x: X(x) + 8, y: Y(y) - 8, "font-size": 14, "font-weight": 700, fill: color }, label);
+}
+function fracH(z, n) { return `<span class="frac"><span>${z}</span><span>${n}</span></span>`; }
+function signed(v) { return v < 0 ? " − " + fmt(-v) : " + " + fmt(v); }
+// statische Graphen: <svg class="graph mini" data-f="a,b,c" data-asym="1" data-base="1">
+function drawStatic(svg) {
+  const [a, b, c] = svg.dataset.f.split(",").map(Number);
+  axes(svg);
+  if (svg.dataset.base) hyper(svg, 1, 0, 0, "#9AA39D", 2, "5 5");
+  if (svg.dataset.asym) asym(svg, b, c);
+  hyper(svg, a, b, c);
+  if (svg.dataset.pt) { const [px, py, lab] = svg.dataset.pt.split(";"); dot(svg, Number(px), Number(py), lab); }
+}
+const drawn = new WeakSet();
+function onShow(root) { root.querySelectorAll("svg[data-f]").forEach((s) => { if (!drawn.has(s)) { drawStatic(s); drawn.add(s); } }); }
+
+// ---------- Start ----------
+function startPage() {
+  document.querySelectorAll("section:not(.locked) .step:not(.hidden)").forEach(onShow);
+  if (TEACHER) {
+    document.body.insertAdjacentHTML("afterbegin", '<div class="teacher-bar">Lehreransicht: alle Stationen offen, Lösungen eingetragen</div>');
+    document.querySelectorAll("section").forEach((s) => s.classList.remove("locked"));
+    document.querySelectorAll("#nav a").forEach((a) => a.classList.remove("locked"));
+    document.querySelectorAll(".step").forEach((s) => { s.classList.remove("hidden"); s.classList.add("solved"); onShow(s); });
+    document.querySelectorAll("input.num[data-ans]").forEach((i) => { i.value = String(i.dataset.ans).split("|")[0].replace(".", ",").replace("-", "−"); i.classList.add("right"); i.disabled = true; });
+    document.querySelectorAll("select[data-ans]").forEach((s) => { s.value = s.dataset.ans; s.classList.add("right"); s.disabled = true; });
+    document.querySelectorAll(".opts button[data-ok='1']").forEach((b) => b.classList.add("right"));
+    document.querySelectorAll(".hint").forEach((h) => h.classList.add("show"));
+    document.querySelectorAll(".tipbtn").forEach((b) => b.remove());
+    document.querySelectorAll(".check input").forEach((i) => (i.checked = true));
+    document.querySelectorAll(".done-banner").forEach((b) => b.classList.add("show"));
+    if (window.teacherHook) window.teacherHook();
+    return;
+  }
+  const s = saved();
+  for (let n = 1; n <= s; n++) {
+    const sec = $("s" + n); if (!sec) continue;
+    if (n < s) sec.querySelectorAll(".step").forEach((st) => st.classList.remove("hidden"));
+    if (n > 1) unlockStation(n, false);
+    if (n < s) { const a = document.querySelector(`#nav a[data-s="${n}"]`); if (a) a.classList.remove("locked"); }
+  }
+  let seen = false; try { seen = localStorage.getItem(KEY + "-pop") === "1"; } catch (e) {}
+  const pop = $("popup");
+  if (pop && !seen) {
+    pop.hidden = false;
+    $("popOk").addEventListener("click", () => { pop.remove(); try { localStorage.setItem(KEY + "-pop", "1"); } catch (e) {} });
+  } else if (pop) pop.remove();
+}
+
+
+const sl=$("sl"),gx=$("gx");
+function redraw(){const a=Number(sl.value);axes(gx);hyper(gx,1,0,0,"#9AA39D",2,"5 5");asym(gx,0,0);
+dot(gx,1,1,"B(1|1)","#8a948d");
+if(a===0){$("pv").textContent="0";$("live").innerHTML='a = 0 ist nicht erlaubt: <br>Dann gibt es keine Hyperbel.';return;}
+el(gx,"line",{x1:X(1),y1:Y(1),x2:X(1),y2:Y(a),stroke:"#B8433A","stroke-width":3});
+hyper(gx,a,0,0);dot(gx,1,a,"A(1|"+fmt(a)+")");
+$("pv").textContent=fmt(a);$("live").innerHTML='f(x) = '+fracH('<span class="par">'+fmt(a)+'</span>',"x");}
+sl.addEventListener("input",redraw);redraw();
+startPage();</script></body></html>
