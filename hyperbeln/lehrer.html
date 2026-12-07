@@ -85,6 +85,11 @@ button.skip{background:#fff;color:#6b5200;border-color:var(--gold)}
 .optchoice{background:var(--gold-l,#FBF0D2);border:2px solid var(--gold);border-radius:14px;padding:12px 16px;margin:8px 0}
 .optchoice p{margin:0 0 10px}
 .optshow{background:#fff;color:var(--sage-d);border-color:var(--sage)}
+.pick{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle;margin:4px 0}
+.pick button{background:#fff;color:var(--ink);border:2px solid var(--line);font-weight:600;min-height:44px;padding:4px 12px}
+.pick button.on{border-color:var(--sage-d);background:var(--sage-l)}
+.pick.right button.on{border-color:var(--sage-d);background:#dcebd9}.pick.wrong button.on{border-color:var(--berry);background:var(--berry-l)}
+.pick button:disabled{opacity:1}
 
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:18px 0}
 .tcard{display:block;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 2px 0 var(--line)}
@@ -105,7 +110,7 @@ table.plan th{background:var(--gold-l)}
 <div class="card"><table class="plan"><tr><th>Teil</th><th>Inhalt</th><th>Stationen</th><th>typischer Fehler</th></tr>
 <tr><td>2 ★</td><td><span class="term"><span class="frac"><span>1</span><span>x</span></span></span> + c: Verschiebung in y-Richtung, waagrechte Asymptote y = c</td><td>Wiederholung Asymptoten · Entdecken · Merksatz · Zuordnen · Asymptoten · Anwenden · Check · Erklären</td><td>c als Links-rechts-Verschiebung gedeutet</td></tr>
 <tr><td>1 ★★</td><td><span class="frac"><span>1</span><span>x + b</span></span>: Verschiebung in x-Richtung, senkrechte Asymptote x = −b, D = ℚ \ {−b}</td><td>Wiederholung Asymptoten · Entdecken (mit Begründung über den Nenner) · Merksatz · Zuordnen · Asymptoten · Anwenden · Check · Erklären</td><td>x + 3 als „nach rechts“ gedeutet</td></tr>
-<tr><td>3 ★★★</td><td><span class="frac"><span>a</span><span>x</span></span>: Strecken/Stauchen, Spiegeln an der x-Achse, Ablesetrick A(1 | a), Punktprobe</td><td>Wiederholung Asymptoten · Entdecken · Merksatz · Zuordnen · Punkte · Anwenden · Check · Erklären</td><td>−3/x als Verschiebung nach unten gedeutet</td></tr></table>
+<tr><td>3 ★★★</td><td><span class="frac"><span>a</span><span>x</span></span>: Strecken/Stauchen, Spiegeln an der x-Achse, Ablesetrick A(1 | a), Punktprobe</td><td>Wiederholung Asymptoten · Entdecken · Merksatz · Zuordnen · Punkte · Anwenden · Check · Erklären</td><td><span class="term">− <span class="frac"><span>3</span><span>x</span></span></span> als Verschiebung nach unten gedeutet</td></tr></table>
 <p style="font-size:16px">Die Kinder sehen die nächste Station erst nach dem Lösen der vorigen. Jede Seite beginnt mit einer Wiederholung zu Asymptoten und enthält Infotexte zum Lesen; „Für Schnelle“ lässt sich überspringen. Der Fortschritt bleibt auf dem iPad gespeichert (bis Freitag). In der Lehreransicht (Adresse mit <code>?lehrer</code>) ist alles offen und gelöst.</p></div>
 <div class="tabs"><button class="on" data-src="teil2.html?lehrer">Teil 2 ★ (c)</button><button data-src="teil1.html?lehrer">Teil 1 ★★ (b)</button><button data-src="teil3.html?lehrer">Teil 3 ★★★ (a)</button></div>
 <iframe class="lv" id="lv" src="teil2.html?lehrer" title="Lehreransicht"></iframe>

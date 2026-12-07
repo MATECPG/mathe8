@@ -151,10 +151,10 @@ const TICKET = {
   key: 'exit-ticket-3-2-v1',
   title: 'Exit-Ticket · 3.2 Hyperbeln',
   file: 'Exit-Ticket 3.2 Hyperbeln',
-  q1: 'Ergänze: Der Graph von f(x) = 1 : (x + 4) ist gegenüber dem Graphen von 1 : x um 4 Einheiten nach ① … verschoben. Der Graph von f(x) = −2 : x ist gestreckt und an der ② … gespiegelt.',
-  q2: 'Der Graph von f(x) = 1 : x wird um 3 Einheiten nach rechts und um 2 Einheiten nach unten verschoben. So entsteht der Graph von g. a) Gib den Funktionsterm von g an. b) Gib die Gleichungen der beiden Asymptoten und die Definitionsmenge von g an.',
+  q1: 'Ergänze: Der Graph von f(x) = ⟦1|x + 4⟧ ist gegenüber dem Graphen von ⟦1|x⟧ um 4 Einheiten nach ① … verschoben. Der Graph von f(x) = −⟦2|x⟧ ist gestreckt und an der ② … gespiegelt.',
+  q2: 'Der Graph von f(x) = ⟦1|x⟧ wird um 3 Einheiten nach rechts und um 2 Einheiten nach unten verschoben. So entsteht der Graph von g. a) Gib den Funktionsterm von g an. b) Gib die Gleichungen der beiden Asymptoten und die Definitionsmenge von g an.',
   self: [
-    { id: 's1', text: 'Ich kann beschreiben, wie b, c und a den Graphen von 1 : x verändern (nach links/rechts, oben/unten verschieben, strecken, spiegeln).', tip: 'Verschieben, strecken, spiegeln: Hefteintrag 3.2, Abschnitte 1 bis 3 (Merksätze und Beispiele). Lernseiten Teil 1, 2 und 3, jeweils Station 2 (Merksatz) und 3 (Zuordnen): matecpg.github.io/mathe8/hyperbeln/' },
+    { id: 's1', text: 'Ich kann beschreiben, wie b, c und a den Graphen von ⟦1|x⟧ verändern (nach links/rechts, oben/unten verschieben, strecken, spiegeln).', tip: 'Verschieben, strecken, spiegeln: Hefteintrag 3.2, Abschnitte 1 bis 3 (Merksätze und Beispiele). Lernseiten Teil 1, 2 und 3, jeweils Station 2 (Merksatz) und 3 (Zuordnen): matecpg.github.io/mathe8/hyperbeln/' },
     { id: 's2', text: 'Ich kann zu einem verschobenen Graphen den Funktionsterm, die Asymptoten und die Definitionsmenge angeben.', tip: 'Alles zusammen: Hefteintrag 3.2, Abschnitt 4 (Merksatz und Aufgabe mit g und h). Lernseite Teil 1, Station 4 (Asymptoten) und Teil 2, Station 5. Dazu die Buchaufgaben aus dem Unterricht.' },
   ],
 };
@@ -281,7 +281,7 @@ $$('[data-clear]').forEach(b => b.addEventListener('click', () => {
 }));
 
 /* ---------- Selbsteinschätzung ---------- */
-$('#selfRows').innerHTML = TICKET.self.map(s => `<div class="srow"><p>${s.text}</p><div class="chips" role="radiogroup" aria-label="${s.text}">${LEVELS.map(l =>
+$('#selfRows').innerHTML = TICKET.self.map(s => `<div class="srow"><p>${s.text.replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, '<span class="fr"><span>$1</span><span>$2</span></span>')}</p><div class="chips" role="radiogroup" aria-label="${s.text.replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, '$1 : $2')}">${LEVELS.map(l =>
   `<label class="chip ${l.c}"><input type="radio" name="${s.id}" value="${l.v}" ${S.self[s.id] === l.v ? 'checked' : ''}><span>${l.v}</span></label>`).join('')}</div></div>`).join('');
 $$('#selfRows input').forEach(i => i.addEventListener('change', () => { S.self[i.name] = i.value; persist(); }));
 
@@ -296,9 +296,19 @@ $('#resetYes').addEventListener('click', () => {
 
 /* ---------- PDF ---------- */
 function wrapText(ctx, text, x, y, maxW, lh, dry){
+  // Brüche als ⟦Zähler|Nenner⟧: werden mit Bruchstrich gezeichnet, Zeilen mit Bruch werden höher
+  text = text.replace(/⟦[^⟧]*⟧/g, (m) => m.replace(/ /g, '\u00a0'));
+  const fs = parseFloat(ctx.font.match(/(\d+(?:\.\d+)?)px/)[1]), base = ctx.font, small = base.replace(/(\d+(?:\.\d+)?)px/, Math.round(fs * 0.82) + 'px');
+  const parts = (w) => w.split(/(⟦[^⟧]*⟧)/).filter(Boolean);
+  const wid = (w) => parts(w).reduce((s, p) => { if (p[0] !== '⟦') return s + ctx.measureText(p).width; const [z, n] = p.slice(1, -1).split('|'); ctx.font = small; const v = Math.max(ctx.measureText(z).width, ctx.measureText(n).width) + 8; ctx.font = base; return s + v; }, 0);
+  const draw = (ln, yy) => { let xx = x; for (const p of parts(ln)) { if (p[0] !== '⟦') { ctx.fillText(p, xx, yy); xx += ctx.measureText(p).width; continue; }
+    const [z, n] = p.slice(1, -1).split('|'); ctx.font = small; const w = Math.max(ctx.measureText(z).width, ctx.measureText(n).width) + 8, ax = yy - fs * 0.3;
+    ctx.textAlign = 'center'; ctx.fillText(z, xx + w / 2, ax - fs * 0.18); ctx.fillText(n, xx + w / 2, ax + fs * 0.78); ctx.textAlign = 'left';
+    ctx.fillRect(xx + 2, ax - 1, w - 4, 2); ctx.font = base; xx += w; } };
   const words = text.split(' '); let line = '';
-  for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { if (!dry) ctx.fillText(line, x, y); y += lh; line = w; } else line = t; }
-  if (line) { if (!dry) ctx.fillText(line, x, y); y += lh; }
+  const flush = (ln) => { const f = ln.includes('⟦'); if (f) y += fs * 0.35; if (!dry) draw(ln, y); y += lh + (f ? fs * 0.45 : 0); };
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (wid(t) > maxW && line) { flush(line); line = w; } else line = t; }
+  if (line) flush(line);
   return y;
 }
 async function buildPage(){
@@ -331,7 +341,7 @@ async function buildPage(){
   TICKET.self.forEach(s => {
     const v = S.self[s.id];
     x.font = `400 24px ${body}`;
-    const nl = Math.round((wrapText(x, s.text, 0, 0, chipX - tX - 24, 32, true)) / 32), rowH = Math.max(64, nl * 32 + 28);
+    const th = wrapText(x, s.text, 0, 0, chipX - tX - 24, 32, true), nl = th / 32, rowH = Math.max(64, th + 28);
     x.strokeStyle = '#c6d4df'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(tX, y); x.lineTo(Wp - M, y); x.stroke();
     x.fillStyle = '#1b2a44'; wrapText(x, s.text, tX, y + (rowH - nl * 32) / 2 + 24, chipX - tX - 24, 32);
     LEVELS.forEach((l, k) => {

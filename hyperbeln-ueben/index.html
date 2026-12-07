@@ -86,6 +86,11 @@ button.skip{background:#fff;color:#6b5200;border-color:var(--gold)}
 .optchoice{background:var(--gold-l,#FBF0D2);border:2px solid var(--gold);border-radius:14px;padding:12px 16px;margin:8px 0}
 .optchoice p{margin:0 0 10px}
 .optshow{background:#fff;color:var(--sage-d);border-color:var(--sage)}
+.pick{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle;margin:4px 0}
+.pick button{background:#fff;color:var(--ink);border:2px solid var(--line);font-weight:600;min-height:44px;padding:4px 12px}
+.pick button.on{border-color:var(--sage-d);background:var(--sage-l)}
+.pick.right button.on{border-color:var(--sage-d);background:#dcebd9}.pick.wrong button.on{border-color:var(--berry);background:var(--berry-l)}
+.pick button:disabled{opacity:1}
 
 .lvl{float:right;letter-spacing:2px}
 .tk{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
@@ -111,7 +116,7 @@ nav a{min-width:40px;text-align:center}
 .donebox.show{display:block}
 </style></head><body>
 <header><div class="hd"><h1>Hyperbeln üben: Funktionsterme angeben<small>3.2 Hyperbeln · Phase 2 · digitale Übung</small></h1></div>
-<p class="legend" style="text-align:center">Nach dem Prüfen: <b style="color:#3F7F4F">grün</b> = richtiger Graph, <b style="color:#B8433A">rot gestrichelt</b> = dein Graph</p><p class="sub"><span class="op">Gib</span> jeweils den Funktionsterm <span class="op">an</span>. Schreibe Brüche mit / und setze den Nenner in Klammern, zum Beispiel <b>1/(x−2)+1</b>.<br>
+<p class="legend" style="text-align:center">Nach dem Prüfen: <b style="color:#3F7F4F">grün</b> = richtiger Graph, <b style="color:#B8433A">rot gestrichelt</b> = dein Graph</p><p class="sub"><span class="op">Gib</span> jeweils den Funktionsterm <span class="op">an</span>. Schreibe Brüche mit / und setze den Nenner in Klammern, zum Beispiel <code>1/(x−2)+1</code> für <b><span class="term"><span class="frac"><span>1</span><span>x − 2</span></span></span> + 1</b>.<br>
 Die nächste Aufgabe erscheint, sobald du die vorige gelöst hast. 🔧 Basis · 💡 Mittel · 🏆 Knobeln</p></header>
 <nav id="nav"><a href="#t0" data-i="0">1</a><a href="#t1" data-i="1" class="locked">2</a><a href="#t2" data-i="2" class="locked">3</a><a href="#t3" data-i="3" class="locked">4</a><a href="#t4" data-i="4" class="locked">5</a><a href="#t5" data-i="5" class="locked">6</a><a href="#t6" data-i="6" class="locked">7</a><a href="#t7" data-i="7" class="locked">8</a><a href="#t8" data-i="8" class="locked">9</a><a href="#t9" data-i="9" class="locked">10</a><a href="#t10" data-i="10" class="locked">11</a><a href="#t11" data-i="11" class="locked">12</a></nav>
 <main><section class="task" id="t0" data-i="0">
@@ -121,7 +126,7 @@ Die nächste Aufgabe erscheint, sobald du die vorige gelöst hast. 🔧 Basis ·
 <div class="keys" data-i="0"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
 <div class="prev" id="pv0"></div>
 <div><button class="chk" data-i="0">Prüfen</button><span class="fb" id="fb0"></span></div>
-<div class="hint" id="h0">💡 Eine Verschiebung nach oben verändert c: f(x) = 1/x + c.</div>
+<div class="hint" id="h0">💡 Eine Verschiebung nach oben verändert c: f(x) = <span class="term"><span class="frac"><span>1</span><span>x</span></span></span> + c.</div>
 <div class="sol" id="so0">Lösung: <span class="term">f(x) = <span class="frac"><span>1</span><span>x</span></span> + 3</span></div></div>
 <svg class="graph res" id="r0" hidden></svg></div></section><section class="task locked" id="t1" data-i="1">
 <h2><span class="nr">Aufgabe 2</span><span class="lvl">🔧</span></h2>
