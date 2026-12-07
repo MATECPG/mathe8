@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyperbeln üben: Funktionsterme angeben</title><style>:root { --sage:#6F8F72; --sage-d:#4E6B52; --sage-l:#EDF3EC; --berry:#B8433A; --berry-l:#F8E9E6; --gold:#E2B64E; --gold-l:#FBF3DC; --cream:#FBF7EE; --ink:#24302A; --line:#E6DCC6; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:"Nunito Sans","Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif; font-size:19px; line-height:1.5; color:var(--ink); background:var(--cream); }
+header { max-width:920px; margin:0 auto; padding:16px 16px 4px; }
+.hd { display:flex; align-items:center; gap:14px; }
+.hd h1 { flex:1; margin:6px 0; font-size:27px; line-height:1.25; background:#fff; border:2px solid var(--sage); border-radius:10px; padding:10px 14px; text-align:center; }
+.hd h1 small { display:block; font-size:17px; font-weight:600; color:var(--sage-d); }
+.blob { width:64px; height:64px; flex:none; }
+.sub { text-align:center; margin:6px 0 8px; color:#4b554f; }
+.stars { color:var(--gold); letter-spacing:2px; }
+nav { position:sticky; top:0; z-index:10; background:var(--cream); border-bottom:3px solid var(--berry); padding:8px 6px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+nav a { text-decoration:none; color:var(--sage-d); background:var(--sage-l); border:2px solid var(--sage); padding:4px 10px; border-radius:8px; font-weight:700; font-size:16px; }
+nav a.locked { opacity:.35; pointer-events:none; }
+nav a.done { background:var(--berry); border-color:var(--berry); color:#fff; }
+nav a.done::after { content:" ✓"; }
+main { max-width:920px; margin:0 auto; padding:0 16px 60px; }
+section { margin-top:28px; scroll-margin-top:70px; }
+section.locked, .step.hidden { display:none !important; }
+h2 { background:#fff; border-left:8px solid var(--berry); border-radius:4px; box-shadow:0 1px 0 var(--line); font-size:22px; margin:0 0 10px; padding:6px 12px; }
+h2 .nr { color:var(--berry); margin-right:8px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:10px 0; }
+.step { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:12px 0; }
+.step.solved { background:var(--sage-l); border-color:#cfe0cd; }
+.merk { border:2px solid var(--sage); border-radius:10px; padding:12px 18px; margin:12px 0; background:var(--sage-l); }
+.merk .lbl { color:var(--sage-d); font-weight:800; }
+.merk .lbl::before { content:"★ "; color:var(--gold); }
+.warn { border-left:6px solid var(--berry); background:var(--berry-l); padding:8px 14px; border-radius:6px; margin:10px 0; }
+.op { font-weight:800; }
+.hint { display:none; border-left:5px solid var(--gold); background:var(--gold-l); padding:8px 12px; margin:8px 0; border-radius:4px; }
+.hint.show { display:block; }
+.fb { font-weight:700; margin-left:8px; }
+.ok { color:var(--sage-d); } .no { color:var(--berry); }
+button { font:inherit; font-size:17px; font-weight:700; cursor:pointer; border-radius:9px; border:2px solid var(--sage-d); background:var(--sage-d); color:#fff; padding:7px 16px; margin:4px 4px 4px 0; touch-action:manipulation; }
+button:disabled { opacity:.5; cursor:default; }
+button.tipbtn { background:var(--gold-l); color:#6b5200; border-color:var(--gold); font-size:15px; padding:4px 12px; }
+button.next { display:block; margin:14px auto 0; background:var(--berry); border-color:var(--berry); }
+input.num { font:inherit; width:4.6em; padding:3px 6px; border:2px solid #9aa39d; border-radius:7px; text-align:center; background:#fff; }
+input.num.right { border-color:var(--sage-d); background:#E3EFE1; }
+input.num.wrong { border-color:var(--berry); background:#FBE3E0; }
+select { font:inherit; font-size:17px; padding:3px 4px; border:2px solid #9aa39d; border-radius:7px; background:#fff; max-width:100%; }
+select.right { border-color:var(--sage-d); background:#E3EFE1; } select.wrong { border-color:var(--berry); background:#FBE3E0; }
+input[type=checkbox] { width:22px; height:22px; vertical-align:middle; accent-color:var(--sage-d); margin-right:8px; }
+input[type=range] { width:100%; max-width:380px; accent-color:var(--berry); height:34px; }
+.frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.1; margin:0 2px; }
+.frac > span:first-child { border-bottom:1.6px solid currentColor; padding:0 3px; }
+.term { white-space:nowrap; }
+.qrow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 4px; margin:8px 0; }
+.row { display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; }
+.graph { width:100%; max-width:380px; background:#fff; border:1px solid #d8d2c2; border-radius:8px; touch-action:none; }
+.mini { width:100%; max-width:250px; }
+.ctrl { flex:1; min-width:250px; }
+.live { font-size:26px; font-weight:800; margin:6px 0; }
+.live .par { color:var(--berry); }
+.opts { display:flex; flex-wrap:wrap; gap:10px; margin:8px 0; }
+.opts button { background:#fff; color:var(--ink); border:2px solid #b9c2bb; font-size:21px; min-width:110px; padding:6px 14px; }
+.opts button.right { border-color:var(--sage-d); background:#E3EFE1; }
+.opts button.wrong { border-color:var(--berry); background:#FBE3E0; }
+.q8 { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+.check li { margin:8px 0; list-style:none; }
+.check { padding-left:4px; }
+.done-banner { display:none; font-weight:800; color:#fff; background:var(--sage-d); border-radius:10px; padding:12px 16px; margin-top:12px; text-align:center; font-size:21px; }
+.done-banner.show { display:block; }
+.popup[hidden] { display:none; }
+.popup { position:fixed; inset:0; background:rgba(20,30,20,.45); display:flex; align-items:center; justify-content:center; z-index:100; padding:16px; }
+.popup .box { background:#fff; border-radius:14px; max-width:500px; padding:22px 24px; box-shadow:0 10px 30px rgba(0,0,0,.25); border-top:8px solid var(--berry); }
+.popup h3 { margin:0 0 8px; font-size:1.3em; }
+.teacher-bar { background:var(--gold); color:#3b2d00; text-align:center; font-weight:800; padding:6px; }
+footer { text-align:center; color:#777; font-size:14px; padding:20px; }
+@media (max-width:620px) { body { font-size:17px; } .hd h1 { font-size:21px; } .blob { width:40px; height:40px; } }
+
+.explore{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;align-items:start}
+.explore .stick{position:sticky;top:var(--navh,64px);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;z-index:5}
+.explore .tasks>:first-child{margin-top:0}
+.explore .live{font-size:22px;margin:4px 0}
+.legend{font-size:14px;margin:4px 0 0;color:#555}
+.info{background:#fff;border:1px solid var(--line);border-left:6px solid var(--sage);border-radius:8px;padding:8px 16px;margin:10px 0}
+.info p{margin:6px 0}
+.info .ih{font-weight:800;color:var(--sage-d)}
+button.skip{background:#fff;color:#6b5200;border-color:var(--gold)}
+@media (max-width:760px){.explore{display:block}.explore .stick{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:10px;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.explore .stick .graph{width:230px;max-width:46%}.explore .stick .live{font-size:19px}.explore .stick input[type=range]{max-width:300px}.legend{display:none}}
+
+.optchoice{background:var(--gold-l,#FBF0D2);border:2px solid var(--gold);border-radius:14px;padding:12px 16px;margin:8px 0}
+.optchoice p{margin:0 0 10px}
+.optshow{background:#fff;color:var(--sage-d);border-color:var(--sage)}
+
+.lvl{float:right;letter-spacing:2px}
+.tk{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.tx{flex:1;min-width:300px}
+svg.graph{width:300px;height:300px;background:#fff;border:1px solid var(--line);border-radius:10px;flex:none}
+.inrow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.fx{font-weight:800;font-size:22px;white-space:nowrap}
+.term-in{flex:1;font-size:24px;padding:8px 10px;border:2px solid var(--sage);border-radius:10px;font-family:inherit;min-width:0}
+.term-in.right{border-color:var(--sage-d);background:var(--sage-l)}.term-in.wrong{border-color:var(--berry);background:var(--berry-l)}
+.keys{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.keys button{min-width:48px;min-height:44px;font-size:22px;padding:2px 10px;background:#fff;color:var(--ink);border:2px solid var(--line)}
+.prev{min-height:54px;font-size:24px;margin:6px 0;color:var(--sage-d)}
+.prev .bad{color:#999;font-size:17px}
+.fb{font-weight:800;margin-left:10px}.fb.ok{color:var(--sage-d)}.fb.no{color:var(--berry)}
+.hint.show{display:block}
+.sol{display:none;margin-top:8px;font-size:22px;color:var(--berry);font-weight:700}.sol.show{display:block}
+section.task.locked{display:none}
+section.task.done{opacity:.95}
+section.task.done h2::after{content:" ✓";color:var(--sage-d)}
+nav a{min-width:40px;text-align:center}
+.legend{font-size:15px;color:#555;margin:4px 0}
+.donebox{display:none;text-align:center;font-size:24px;font-weight:800;color:var(--sage-d);background:var(--sage-l);border:2px solid var(--sage);border-radius:12px;padding:16px;margin-top:20px}
+.donebox.show{display:block}
+</style></head><body>
+<header><div class="hd"><h1>Hyperbeln üben: Funktionsterme angeben<small>3.2 Hyperbeln · Phase 2 · digitale Übung</small></h1></div>
+<p class="legend" style="text-align:center">Nach dem Prüfen: <b style="color:#3F7F4F">grün</b> = richtiger Graph, <b style="color:#B8433A">rot gestrichelt</b> = dein Graph</p><p class="sub"><span class="op">Gib</span> jeweils den Funktionsterm <span class="op">an</span>. Schreibe Brüche mit / und setze den Nenner in Klammern, zum Beispiel <b>1/(x−2)+1</b>.<br>
+Die nächste Aufgabe erscheint, sobald du die vorige gelöst hast. 🔧 Basis · 💡 Mittel · 🏆 Knobeln</p></header>
+<nav id="nav"><a href="#t0" data-i="0">1</a><a href="#t1" data-i="1" class="locked">2</a><a href="#t2" data-i="2" class="locked">3</a><a href="#t3" data-i="3" class="locked">4</a><a href="#t4" data-i="4" class="locked">5</a><a href="#t5" data-i="5" class="locked">6</a><a href="#t6" data-i="6" class="locked">7</a><a href="#t7" data-i="7" class="locked">8</a><a href="#t8" data-i="8" class="locked">9</a><a href="#t9" data-i="9" class="locked">10</a><a href="#t10" data-i="10" class="locked">11</a><a href="#t11" data-i="11" class="locked">12</a></nav>
+<main><section class="task" id="t0" data-i="0">
+<h2><span class="nr">Aufgabe 1</span><span class="lvl">🔧</span></h2>
+<div class="row tk"><div class="tx"><p>Der Graph von f: x ↦ <span class="frac"><span>1</span><span>x</span></span> wird um <b>3 nach oben</b> verschoben.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in0" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="0"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv0"></div>
+<div><button class="chk" data-i="0">Prüfen</button><span class="fb" id="fb0"></span></div>
+<div class="hint" id="h0">💡 Eine Verschiebung nach oben verändert c: f(x) = 1/x + c.</div>
+<div class="sol" id="so0">Lösung: <span class="term">f(x) = <span class="frac"><span>1</span><span>x</span></span> + 3</span></div></div>
+<svg class="graph res" id="r0" hidden></svg></div></section><section class="task locked" id="t1" data-i="1">
+<h2><span class="nr">Aufgabe 2</span><span class="lvl">🔧</span></h2>
+<div class="row tk"><div class="tx"><p>Der Graph von f: x ↦ <span class="frac"><span>1</span><span>x</span></span> wird um <b>2 nach rechts</b> verschoben.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in1" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="1"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv1"></div>
+<div><button class="chk" data-i="1">Prüfen</button><span class="fb" id="fb1"></span></div>
+<div class="hint" id="h1">💡 Eine Verschiebung nach rechts steht im Nenner. Achtung: Nach rechts heißt „x − …“.</div>
+<div class="sol" id="so1">Lösung: <span class="term">f(x) = <span class="frac"><span>1</span><span>x − 2</span></span></span></div></div>
+<svg class="graph res" id="r1" hidden></svg></div></section><section class="task locked" id="t2" data-i="2">
+<h2><span class="nr">Aufgabe 3</span><span class="lvl">🔧</span></h2>
+<div class="row tk"><div class="tx"><p>Der Graph von f: x ↦ <span class="frac"><span>1</span><span>x</span></span> wird um <b>4 nach links</b> und um <b>1 nach unten</b> verschoben.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in2" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="2"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv2"></div>
+<div><button class="chk" data-i="2">Prüfen</button><span class="fb" id="fb2"></span></div>
+<div class="hint" id="h2">💡 Nach links: x + 4 im Nenner. Nach unten: − 1 hinten anhängen.</div>
+<div class="sol" id="so2">Lösung: <span class="term">f(x) = <span class="frac"><span>1</span><span>x + 4</span></span> − 1</span></div></div>
+<svg class="graph res" id="r2" hidden></svg></div></section><section class="task locked" id="t3" data-i="3">
+<h2><span class="nr">Aufgabe 4</span><span class="lvl">🔧</span></h2>
+<div class="row tk"><div class="tx"><p>Der Graph von f: x ↦ <span class="frac"><span>1</span><span>x</span></span> wird mit dem Faktor <b>3 gestreckt</b> und an der <b>x-Achse gespiegelt</b>.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in3" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="3"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv3"></div>
+<div><button class="chk" data-i="3">Prüfen</button><span class="fb" id="fb3"></span></div>
+<div class="hint" id="h3">💡 Strecken und Spiegeln steckt im Zähler a. Spiegeln an der x-Achse heißt: a ist negativ.</div>
+<div class="sol" id="so3">Lösung: <span class="term">f(x) = − <span class="frac"><span>3</span><span>x</span></span></span></div></div>
+<svg class="graph res" id="r3" hidden></svg></div></section><section class="task locked" id="t4" data-i="4">
+<h2><span class="nr">Aufgabe 5</span><span class="lvl">💡</span></h2>
+<div class="row tk"><svg class="graph tg" id="g4"></svg><div class="tx"><p><span class="op">Gib</span> den Funktionsterm der abgebildeten Hyperbel <span class="op">an</span>. Sie ist aus <span class="frac"><span>1</span><span>x</span></span> durch Verschieben entstanden.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in4" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="4"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv4"></div>
+<div><button class="chk" data-i="4">Prüfen</button><span class="fb" id="fb4"></span></div>
+<div class="hint" id="h4">💡 Lies die Asymptoten ab: Die senkrechte Asymptote x = 1 liefert den Nenner, die waagrechte y = 2 den Summanden c.</div>
+<div class="sol" id="so4">Lösung: <span class="term">f(x) = <span class="frac"><span>1</span><span>x − 1</span></span> + 2</span></div></div>
+<svg class="graph res" id="r4" hidden></svg></div></section><section class="task locked" id="t5" data-i="5">
+<h2><span class="nr">Aufgabe 6</span><span class="lvl">💡</span></h2>
+<div class="row tk"><svg class="graph tg" id="g5"></svg><div class="tx"><p><span class="op">Gib</span> den Funktionsterm der abgebildeten Hyperbel <span class="op">an</span>. Sie ist aus <span class="frac"><span>1</span><span>x</span></span> durch Verschieben entstanden.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in5" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="5"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv5"></div>
+<div><button class="chk" data-i="5">Prüfen</button><span class="fb" id="fb5"></span></div>
+<div class="hint" id="h5">💡 Die senkrechte Asymptote liegt bei x = −3. Der Nenner muss dort 0 werden: x + 3.</div>
+<div class="sol" id="so5">Lösung: <span class="term">f(x) = <span class="frac"><span>1</span><span>x + 3</span></span> − 2</span></div></div>
+<svg class="graph res" id="r5" hidden></svg></div></section><section class="task locked" id="t6" data-i="6">
+<h2><span class="nr">Aufgabe 7</span><span class="lvl">💡</span></h2>
+<div class="row tk"><svg class="graph tg" id="g6"></svg><div class="tx"><p><span class="op">Gib</span> den Funktionsterm <span class="op">an</span>. Der Graph hat die Form f(x) = <span class="frac"><span>a</span><span>x</span></span> + c.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in6" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="6"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv6"></div>
+<div><button class="chk" data-i="6">Prüfen</button><span class="fb" id="fb6"></span></div>
+<div class="hint" id="h6">💡 Die waagrechte Asymptote ist y = −1, also c = −1. Setze den Punkt (1 | 1) ein: 1 = a : 1 − 1.</div>
+<div class="sol" id="so6">Lösung: <span class="term">f(x) = <span class="frac"><span>2</span><span>x</span></span> − 1</span></div></div>
+<svg class="graph res" id="r6" hidden></svg></div></section><section class="task locked" id="t7" data-i="7">
+<h2><span class="nr">Aufgabe 8</span><span class="lvl">💡</span></h2>
+<div class="row tk"><svg class="graph tg" id="g7"></svg><div class="tx"><p><span class="op">Gib</span> den Funktionsterm <span class="op">an</span>. Die Hyperbel ist gespiegelt.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in7" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="7"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv7"></div>
+<div><button class="chk" data-i="7">Prüfen</button><span class="fb" id="fb7"></span></div>
+<div class="hint" id="h7">💡 Asymptoten: x = 2 und y = 1. Weil der Graph gespiegelt ist, ist a = −1.</div>
+<div class="sol" id="so7">Lösung: <span class="term">f(x) = − <span class="frac"><span>1</span><span>x − 2</span></span> + 1</span></div></div>
+<svg class="graph res" id="r7" hidden></svg></div></section><section class="task locked" id="t8" data-i="8">
+<h2><span class="nr">Aufgabe 9</span><span class="lvl">💡</span></h2>
+<div class="row tk"><div class="tx"><p>Eine Hyperbel entsteht aus <span class="frac"><span>1</span><span>x</span></span> durch Verschieben. Ihre senkrechte Asymptote ist <b>x = −2</b>, ihre waagrechte Asymptote ist <b>y = 3</b>.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in8" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="8"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv8"></div>
+<div><button class="chk" data-i="8">Prüfen</button><span class="fb" id="fb8"></span></div>
+<div class="hint" id="h8">💡 Der Nenner wird bei x = −2 null: x + 2. Die waagrechte Asymptote y = 3 liefert + 3.</div>
+<div class="sol" id="so8">Lösung: <span class="term">f(x) = <span class="frac"><span>1</span><span>x + 2</span></span> + 3</span></div></div>
+<svg class="graph res" id="r8" hidden></svg></div></section><section class="task locked" id="t9" data-i="9">
+<h2><span class="nr">Aufgabe 10</span><span class="lvl">🏆</span></h2>
+<div class="row tk"><div class="tx"><p>Der Graph von g(x) = <span class="frac"><span>1</span><span>x + 1</span></span> + 2 wird um <b>3 nach rechts</b> und um <b>4 nach unten</b> verschoben. <span class="op">Gib</span> den neuen Funktionsterm <span class="op">an</span>.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in9" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="9"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv9"></div>
+<div><button class="chk" data-i="9">Prüfen</button><span class="fb" id="fb9"></span></div>
+<div class="hint" id="h9">💡 Verschiebe die Asymptoten: x = −1 wird zu x = 2, y = 2 wird zu y = −2.</div>
+<div class="sol" id="so9">Lösung: <span class="term">f(x) = <span class="frac"><span>1</span><span>x − 2</span></span> − 2</span></div></div>
+<svg class="graph res" id="r9" hidden></svg></div></section><section class="task locked" id="t10" data-i="10">
+<h2><span class="nr">Aufgabe 11</span><span class="lvl">🏆</span></h2>
+<div class="row tk"><div class="tx"><p>Eine Hyperbel f(x) = <span class="frac"><span>a</span><span>x + b</span></span> + c hat die Asymptoten <b>x = 1</b> und <b>y = −2</b> und geht durch den Punkt <b>P(2 | 1)</b>.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in10" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="10"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv10"></div>
+<div><button class="chk" data-i="10">Prüfen</button><span class="fb" id="fb10"></span></div>
+<div class="hint" id="h10">💡 b und c folgen aus den Asymptoten. Setze dann P ein: 1 = a : (2 − 1) − 2.</div>
+<div class="sol" id="so10">Lösung: <span class="term">f(x) = <span class="frac"><span>3</span><span>x − 1</span></span> − 2</span></div></div>
+<svg class="graph res" id="r10" hidden></svg></div></section><section class="task locked" id="t11" data-i="11">
+<h2><span class="nr">Aufgabe 12</span><span class="lvl">🏆</span></h2>
+<div class="row tk"><div class="tx"><p>Die Funktion hat die Definitionslücke <b>x = 4</b>. Für sehr große x kommen die Funktionswerte der Zahl <b>0,5</b> beliebig nahe. Der Graph entsteht aus <span class="frac"><span>1</span><span>x</span></span> nur durch Verschieben.</p>
+<div class="inrow"><span class="fx">f(x) =</span><input class="term-in" id="in11" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="z. B. 1/(x−2)+1"></div>
+<div class="keys" data-i="11"><button type="button" data-k="x">x</button><button type="button" data-k="/">/</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="+">+</button><button type="button" data-k="−">−</button><button type="button" data-k="⌫">⌫</button></div>
+<div class="prev" id="pv11"></div>
+<div><button class="chk" data-i="11">Prüfen</button><span class="fb" id="fb11"></span></div>
+<div class="hint" id="h11">💡 Definitionslücke = senkrechte Asymptote. Der Wert, dem f(x) für große x nahekommt, ist die waagrechte Asymptote.</div>
+<div class="sol" id="so11">Lösung: <span class="term">f(x) = <span class="frac"><span>1</span><span>x − 4</span></span> + 0,5</span></div></div>
+<svg class="graph res" id="r11" hidden></svg></div></section><div class="donebox" id="done">🎉 Geschafft! Alle Aufgaben gelöst. Weiter mit Phase 3: Zeichnen auf Papier.</div></main>
+<footer>Mathe 8 · Übung 3.2 · <a href="../hyperbeln/">Lernseiten 3.2</a></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TASKS=[{"a": 1, "b": 0, "c": 3, "kind": "text", "pt": null}, {"a": 1, "b": -2, "c": 0, "kind": "text", "pt": null}, {"a": 1, "b": 4, "c": -1, "kind": "text", "pt": null}, {"a": -3, "b": 0, "c": 0, "kind": "text", "pt": null}, {"a": 1, "b": -1, "c": 2, "kind": "graph", "pt": null}, {"a": 1, "b": 3, "c": -2, "kind": "graph", "pt": null}, {"a": 2, "b": 0, "c": -1, "kind": "graph", "pt": [1, 1]}, {"a": -1, "b": -2, "c": 1, "kind": "graph", "pt": [3, 0]}, {"a": 1, "b": 2, "c": 3, "kind": "text", "pt": null}, {"a": 1, "b": -2, "c": -2, "kind": "text", "pt": null}, {"a": 3, "b": -1, "c": -2, "kind": "text", "pt": null}, {"a": 1, "b": -4, "c": 0.5, "kind": "text", "pt": null}];const KEY="hyp-ueben";const TEACHER=/[?&#]lehrer/.test(location.href);
+// ---------- Plotten ----------
+const NS="http://www.w3.org/2000/svg",R=6,U=24,O=150;
+const X=x=>O+x*U,Y=y=>O-y*U;
+const fmt=v=>(Math.round(v*1000)/1000).toString().replace(".",",").replace("-","−");
+function el(s,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;s.appendChild(e);return e;}
+function axes(s){s.setAttribute("viewBox","0 0 300 300");s.innerHTML="";
+ for(let i=-R;i<=R;i++){el(s,"line",{x1:X(i),y1:Y(-R-.5),x2:X(i),y2:Y(R+.5),stroke:"#ECE6D8"});el(s,"line",{x1:X(-R-.5),y1:Y(i),x2:X(R+.5),y2:Y(i),stroke:"#ECE6D8"});}
+ el(s,"line",{x1:X(-R-.5),y1:Y(0),x2:X(R+.4),y2:Y(0),stroke:"#333","stroke-width":1.3});el(s,"line",{x1:X(0),y1:Y(-R-.5),x2:X(0),y2:Y(R+.4),stroke:"#333","stroke-width":1.3});
+ for(let i=-R;i<=R;i+=2)if(i){el(s,"text",{x:X(i),y:Y(0)+15,"text-anchor":"middle","font-size":11,fill:"#555"},fmt(i));el(s,"text",{x:X(0)-5,y:Y(i)+4,"text-anchor":"end","font-size":11,fill:"#555"},fmt(i));}
+ el(s,"text",{x:X(R+.3),y:Y(0)-6,"font-size":13,"font-style":"italic"},"x");el(s,"text",{x:X(0)+6,y:Y(R+.3),"font-size":13,"font-style":"italic"},"y");}
+function plot(s,f,color,w=3,dash=""){let d="",pen=false,prev=null;const lim=R+.5;
+ for(let k=0;k<=1600;k++){const x=-lim+2*lim*k/1600;const y=f(x);
+  if(!isFinite(y)||Math.abs(y)>lim+1||(prev!==null&&Math.abs(y-prev)>6)){pen=false;prev=isFinite(y)?y:null;if(!isFinite(y)||Math.abs(y)>lim+1)continue;}
+  d+=(pen?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1);pen=true;prev=y;}
+ const cl=Math.random().toString(36).slice(2,7);const df=el(s,"defs",{});const cp=document.createElementNS(NS,"clipPath");cp.id=cl;
+ const r=document.createElementNS(NS,"rect");r.setAttribute("x",X(-lim));r.setAttribute("y",Y(lim));r.setAttribute("width",2*lim*U);r.setAttribute("height",2*lim*U);cp.appendChild(r);df.appendChild(cp);
+ const p=el(s,"path",{d,fill:"none",stroke:color,"stroke-width":w,"stroke-linecap":"round","clip-path":`url(#${cl})`});if(dash)p.setAttribute("stroke-dasharray",dash);return p;}
+function asym(s,b,c){el(s,"line",{x1:X(-b),y1:Y(-R-.5),x2:X(-b),y2:Y(R+.5),stroke:"#B8433A","stroke-width":1.8,"stroke-dasharray":"6 5"});
+ el(s,"line",{x1:X(-R-.5),y1:Y(c),x2:X(R+.5),y2:Y(c),stroke:"#B8433A","stroke-width":1.8,"stroke-dasharray":"6 5"});}
+function dot(s,x,y){el(s,"circle",{cx:X(x),cy:Y(y),r:5,fill:"#B8433A",stroke:"#fff","stroke-width":1.5});el(s,"text",{x:X(x)+7,y:Y(y)-7,"font-size":13,"font-weight":700,fill:"#B8433A"},`(${fmt(x)} | ${fmt(y)})`);}
+// ---------- Termparser ----------
+function tokens(src){let s=src.replace(/^\s*[fy]\s*(\(\s*x\s*\))?\s*=/i,"").replace(/[−–]/g,"-").replace(/[·⋅×*]/g,"*").replace(/:/g,"/").replace(/\s+/g,"");
+ const out=[];let i=0;while(i<s.length){const ch=s[i];
+  if(/[0-9.,]/.test(ch)){let j=i;while(j<s.length&&/[0-9.,]/.test(s[j]))j++;const t=s.slice(i,j).replace(",",".");if(!/^\d*\.?\d+$/.test(t))throw 0;out.push({t:"n",v:Number(t)});i=j;continue;}
+  if(ch==="x"||ch==="X"){out.push({t:"x"});i++;continue;}
+  if("+-*/^()".includes(ch)){out.push({t:ch});i++;continue;}throw 0;}
+ // implizite Multiplikation
+ const r=[];for(let k=0;k<out.length;k++){const a=out[k],b=out[k+1];r.push(a);if(b&&(a.t==="n"||a.t==="x"||a.t===")")&&(b.t==="n"||b.t==="x"||b.t==="("))r.push({t:"*"});}return r;}
+function parse(src){const tk=tokens(src);let p=0;const peek=()=>tk[p],eat=t=>{if(!tk[p]||tk[p].t!==t)throw 0;return tk[p++];};
+ function E(){let n=Tm();while(peek()&&(peek().t==="+"||peek().t==="-")){const o=tk[p++].t;n={o,l:n,r:Tm()};}return n;}
+ function Tm(){let n=F();while(peek()&&(peek().t==="*"||peek().t==="/")){const o=tk[p++].t;n={o,l:n,r:F()};}return n;}
+ function F(){if(peek()&&(peek().t==="-"||peek().t==="+")){const o=tk[p++].t;const v=F();return o==="-"?{o:"neg",v}:v;}let b=P();if(peek()&&peek().t==="^"){p++;b={o:"^",l:b,r:F()};}return b;}
+ function P(){const t=peek();if(!t)throw 0;if(t.t==="n"){p++;return{o:"n",v:t.v};}if(t.t==="x"){p++;return{o:"x"};}if(t.t==="("){p++;const e=E();eat(")");return{o:"()",v:e};}throw 0;}
+ const e=E();if(p!==tk.length)throw 0;return e;}
+function ev(n,x){switch(n.o){case"n":return n.v;case"x":return x;case"()":return ev(n.v,x);case"neg":return-ev(n.v,x);
+ case"+":return ev(n.l,x)+ev(n.r,x);case"-":return ev(n.l,x)-ev(n.r,x);case"*":return ev(n.l,x)*ev(n.r,x);case"/":return ev(n.l,x)/ev(n.r,x);case"^":return Math.pow(ev(n.l,x),ev(n.r,x));}}
+const strip=n=>n.o==="()"?strip(n.v):n;
+function html(n){switch(n.o){case"n":return fmt(n.v);case"x":return"x";case"()":return"("+html(n.v)+")";case"neg":return"−"+html(n.v);
+ case"+":return html(n.l)+" + "+html(n.r);case"-":return html(n.l)+" − "+html(n.r);case"*":return html(n.l)+(n.r.o==="x"||n.r.o==="()"?"":" · ")+html(n.r);
+ case"/":return`<span class="frac"><span>${html(strip(n.l))}</span><span>${html(strip(n.r))}</span></span>`;case"^":return html(n.l)+"<sup>"+html(n.r)+"</sup>";}}
+const XS=[-5.3,-3.7,-2.6,-1.4,-.55,.35,1.45,2.6,3.3,4.7,5.9,7.2];
+function same(f,g){let n=0;for(const x of XS){const a=f(x),b=g(x);if(!isFinite(a)||!isFinite(b)){if(isFinite(a)!==isFinite(b))return false;continue;}if(Math.abs(a-b)>1e-6)return false;n++;}return n>=8;}
+const H=(a,b,c)=>x=>a/(x+b)+c;
+function diagnose(t,f){const{a,b,c}=t;const C=[
+ [H(a,-b,c),"Fast! Schau auf das Vorzeichen im Nenner: Nach rechts verschoben heißt „x − …“, nach links „x + …“."],
+ [H(a,b,-c),"Fast! Schau auf das Vorzeichen von c: nach oben „+ …“, nach unten „− …“."],
+ [H(a,-b,-c),"Fast! Beide Vorzeichen sind vertauscht. Prüfe Nenner und c noch einmal."],
+ [H(-a,b,c),"Fast! Prüfe das Vorzeichen im Zähler: Ist der Graph gespiegelt oder nicht?"],
+ [H(a,c,b),"Du hast die Verschiebung nach rechts/links und nach oben/unten vertauscht. Was gehört in den Nenner?"],
+ [H(a,-c,-b),"Du hast x- und y-Richtung vertauscht. Die senkrechte Asymptote gehört in den Nenner."]];
+ for(const[g,m]of C)if(same(f,g))return m;return"Noch nicht richtig. Vergleiche deinen Graphen (gestrichelt) mit dem richtigen.";}
+// ---------- Fortschritt ----------
+const saved=()=>{try{return Number(localStorage.getItem(KEY)||0)}catch(e){return 0}};
+const save=n=>{try{if(n>saved())localStorage.setItem(KEY,String(n))}catch(e){}};
+const tries={};
+function unlock(i,scroll){const s=$("t"+i);if(!s){$("done").classList.add("show");if(scroll)$("done").scrollIntoView({behavior:"smooth"});return;}
+ s.classList.remove("locked");document.querySelector(`nav a[data-i="${i}"]`).classList.remove("locked");save(i);if(scroll)setTimeout(()=>s.scrollIntoView({behavior:"smooth",block:"start"}),300);}
+function showResult(i,f){const t=TASKS[i],s=t.kind==="graph"?$("g"+i):$("r"+i);s.hidden=false;axes(s);asym(s,t.b,t.c);plot(s,H(t.a,t.b,t.c),"#3F7F4F",3.5);if(t.pt)dot(s,t.pt[0],t.pt[1]);if(f)plot(s,f,"#B8433A",2.5,"7 5");}
+function finish(i){const sec=$("t"+i);sec.classList.add("done");document.querySelector(`nav a[data-i="${i}"]`).classList.add("done");
+ $("in"+i).disabled=true;$("in"+i).classList.add("right");sec.querySelectorAll(".keys button,.chk").forEach(b=>b.disabled=true);showResult(i,null);}
+TASKS.forEach((t,i)=>{
+ if(t.kind==="graph"){const s=$("g"+i);axes(s);asym(s,t.b,t.c);plot(s,H(t.a,t.b,t.c),"#3F7F4F",3.5);if(t.pt)dot(s,t.pt[0],t.pt[1]);}
+ const inp=$("in"+i),pv=$("pv"+i);
+ const upd=()=>{const v=inp.value.trim();inp.classList.remove("wrong");if(!v){pv.innerHTML="";return;}try{pv.innerHTML="f(x) = "+html(parse(v));}catch(e){pv.innerHTML='<span class="bad">… (Term noch nicht vollständig)</span>';}};
+ inp.addEventListener("input",upd);
+ document.querySelectorAll(`.keys[data-i="${i}"] button`).forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;const s=inp.selectionStart??inp.value.length,e=inp.selectionEnd??s;
+  if(k==="⌫"){const a=s===e?Math.max(0,s-1):s;inp.value=inp.value.slice(0,a)+inp.value.slice(e);inp.setSelectionRange(a,a);}
+  else{inp.value=inp.value.slice(0,s)+k+inp.value.slice(e);inp.setSelectionRange(s+1,s+1);}inp.focus();upd();}));
+ const check=()=>{const fb=$("fb"+i);let f;try{const n=parse(inp.value);f=x=>ev(n,x);}catch(e){fb.textContent="Den Term kann ich nicht lesen. Prüfe die Klammern.";fb.className="fb no";return;}
+  if(same(f,H(t.a,t.b,t.c))){fb.textContent="✔ Richtig!";fb.className="fb ok";finish(i);unlock(i+1,true);return;}
+  inp.classList.add("wrong");fb.textContent=diagnose(t,f);fb.className="fb no";showResult(i,f);
+  tries[i]=(tries[i]||0)+1;if(tries[i]>=2)$("h"+i).classList.add("show");if(tries[i]>=4)$("so"+i).classList.add("show");};
+ document.querySelector(`.chk[data-i="${i}"]`).addEventListener("click",check);
+ inp.addEventListener("keydown",e=>{if(e.key==="Enter")check();});
+});
+if(TEACHER){document.body.insertAdjacentHTML("afterbegin",'<div class="teacher-bar">Lehreransicht: alle Aufgaben offen, Lösungen sichtbar</div>');
+ TASKS.forEach((t,i)=>{unlock(i,false);$("h"+i).classList.add("show");$("so"+i).classList.add("show");finish(i);});}
+else{const s=saved();for(let i=0;i<=s;i++){unlock(i,false);if(i<s)finish(i);}}
+</script></body></html>
