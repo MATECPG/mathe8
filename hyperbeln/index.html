@@ -1,0 +1,92 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.2 Hyperbeln – Expertenphase</title><style>:root { --sage:#6F8F72; --sage-d:#4E6B52; --sage-l:#EDF3EC; --berry:#B8433A; --berry-l:#F8E9E6; --gold:#E2B64E; --gold-l:#FBF3DC; --cream:#FBF7EE; --ink:#24302A; --line:#E6DCC6; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:"Nunito Sans","Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif; font-size:19px; line-height:1.5; color:var(--ink); background:var(--cream); }
+header { max-width:920px; margin:0 auto; padding:16px 16px 4px; }
+.hd { display:flex; align-items:center; gap:14px; }
+.hd h1 { flex:1; margin:6px 0; font-size:27px; line-height:1.25; background:#fff; border:2px solid var(--sage); border-radius:10px; padding:10px 14px; text-align:center; }
+.hd h1 small { display:block; font-size:17px; font-weight:600; color:var(--sage-d); }
+.blob { width:64px; height:64px; flex:none; }
+.sub { text-align:center; margin:6px 0 8px; color:#4b554f; }
+.stars { color:var(--gold); letter-spacing:2px; }
+nav { position:sticky; top:0; z-index:10; background:var(--cream); border-bottom:3px solid var(--berry); padding:8px 6px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+nav a { text-decoration:none; color:var(--sage-d); background:var(--sage-l); border:2px solid var(--sage); padding:4px 10px; border-radius:8px; font-weight:700; font-size:16px; }
+nav a.locked { opacity:.35; pointer-events:none; }
+nav a.done { background:var(--berry); border-color:var(--berry); color:#fff; }
+nav a.done::after { content:" ✓"; }
+main { max-width:920px; margin:0 auto; padding:0 16px 60px; }
+section { margin-top:28px; scroll-margin-top:70px; }
+section.locked, .step.hidden { display:none !important; }
+h2 { background:#fff; border-left:8px solid var(--berry); border-radius:4px; box-shadow:0 1px 0 var(--line); font-size:22px; margin:0 0 10px; padding:6px 12px; }
+h2 .nr { color:var(--berry); margin-right:8px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:10px 0; }
+.step { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:12px 0; }
+.step.solved { background:var(--sage-l); border-color:#cfe0cd; }
+.merk { border:2px solid var(--sage); border-radius:10px; padding:12px 18px; margin:12px 0; background:var(--sage-l); }
+.merk .lbl { color:var(--sage-d); font-weight:800; }
+.merk .lbl::before { content:"★ "; color:var(--gold); }
+.warn { border-left:6px solid var(--berry); background:var(--berry-l); padding:8px 14px; border-radius:6px; margin:10px 0; }
+.op { font-weight:800; }
+.hint { display:none; border-left:5px solid var(--gold); background:var(--gold-l); padding:8px 12px; margin:8px 0; border-radius:4px; }
+.hint.show { display:block; }
+.fb { font-weight:700; margin-left:8px; }
+.ok { color:var(--sage-d); } .no { color:var(--berry); }
+button { font:inherit; font-size:17px; font-weight:700; cursor:pointer; border-radius:9px; border:2px solid var(--sage-d); background:var(--sage-d); color:#fff; padding:7px 16px; margin:4px 4px 4px 0; touch-action:manipulation; }
+button:disabled { opacity:.5; cursor:default; }
+button.tipbtn { background:var(--gold-l); color:#6b5200; border-color:var(--gold); font-size:15px; padding:4px 12px; }
+button.next { display:block; margin:14px auto 0; background:var(--berry); border-color:var(--berry); }
+input.num { font:inherit; width:4.6em; padding:3px 6px; border:2px solid #9aa39d; border-radius:7px; text-align:center; background:#fff; }
+input.num.right { border-color:var(--sage-d); background:#E3EFE1; }
+input.num.wrong { border-color:var(--berry); background:#FBE3E0; }
+select { font:inherit; font-size:17px; padding:3px 4px; border:2px solid #9aa39d; border-radius:7px; background:#fff; max-width:100%; }
+select.right { border-color:var(--sage-d); background:#E3EFE1; } select.wrong { border-color:var(--berry); background:#FBE3E0; }
+input[type=checkbox] { width:22px; height:22px; vertical-align:middle; accent-color:var(--sage-d); margin-right:8px; }
+input[type=range] { width:100%; max-width:380px; accent-color:var(--berry); height:34px; }
+.frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.1; margin:0 2px; }
+.frac > span:first-child { border-bottom:1.6px solid currentColor; padding:0 3px; }
+.term { white-space:nowrap; }
+.qrow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 4px; margin:8px 0; }
+.row { display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; }
+.graph { width:100%; max-width:380px; background:#fff; border:1px solid #d8d2c2; border-radius:8px; touch-action:none; }
+.mini { width:100%; max-width:250px; }
+.ctrl { flex:1; min-width:250px; }
+.live { font-size:26px; font-weight:800; margin:6px 0; }
+.live .par { color:var(--berry); }
+.opts { display:flex; flex-wrap:wrap; gap:10px; margin:8px 0; }
+.opts button { background:#fff; color:var(--ink); border:2px solid #b9c2bb; font-size:21px; min-width:110px; padding:6px 14px; }
+.opts button.right { border-color:var(--sage-d); background:#E3EFE1; }
+.opts button.wrong { border-color:var(--berry); background:#FBE3E0; }
+.q8 { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+.check li { margin:8px 0; list-style:none; }
+.check { padding-left:4px; }
+.done-banner { display:none; font-weight:800; color:#fff; background:var(--sage-d); border-radius:10px; padding:12px 16px; margin-top:12px; text-align:center; font-size:21px; }
+.done-banner.show { display:block; }
+.popup[hidden] { display:none; }
+.popup { position:fixed; inset:0; background:rgba(20,30,20,.45); display:flex; align-items:center; justify-content:center; z-index:100; padding:16px; }
+.popup .box { background:#fff; border-radius:14px; max-width:500px; padding:22px 24px; box-shadow:0 10px 30px rgba(0,0,0,.25); border-top:8px solid var(--berry); }
+.popup h3 { margin:0 0 8px; font-size:1.3em; }
+.teacher-bar { background:var(--gold); color:#3b2d00; text-align:center; font-weight:800; padding:6px; }
+footer { text-align:center; color:#777; font-size:14px; padding:20px; }
+@media (max-width:620px) { body { font-size:17px; } .hd h1 { font-size:21px; } .blob { width:40px; height:40px; } }
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:18px 0}
+.tcard{display:block;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 2px 0 var(--line)}
+.tcard:hover{border-color:var(--sage)}
+.tcard .st{font-size:26px;color:var(--gold);letter-spacing:3px}
+.tcard h3{margin:4px 0 6px;font-size:22px}
+.tcard .tm{font-size:22px;margin:6px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs button{background:#fff;color:var(--sage-d)}
+.tabs button.on{background:var(--sage-d);color:#fff}
+iframe.lv{width:100%;height:78vh;border:2px solid var(--line);border-radius:12px;background:#fff}
+table.plan{border-collapse:collapse;background:#fff;width:100%}
+table.plan td,table.plan th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.plan th{background:var(--gold-l)}
+</style></head><body>
+<header><div class="hd"><svg class="blob" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="wc" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#E2B64E" stop-opacity=".85"/><stop offset="1" stop-color="#E2B64E" stop-opacity=".25"/></radialGradient></defs><path d="M10 34c-2-14 10-25 24-24s23 9 21 23-13 22-26 21S12 46 10 34z" fill="url(#wc)"/><path d="M14 52 C20 38, 24 30, 30 30 M34 34 C40 34, 44 26, 52 12" stroke="#4E6B52" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg><h1>3.2 Hyperbeln verschieben, strecken und spiegeln<small>Expertenphase</small></h1></div></header>
+<main><div class="card"><p><b>So geht's:</b> Ihr seid eine Dreiergruppe. <span class="op">Entscheidet</span> gemeinsam, wer welchen Teil übernimmt. Jede und jeder bearbeitet genau <b>einen</b> Teil und wird dafür zur Expertin oder zum Experten.</p>
+<p>Die Sterne zeigen, wie anspruchsvoll der Teil ist: ★ einfacher, ★★ mittel, ★★★ anspruchsvoll.</p></div>
+<div class="cards"><a class="tcard" href="teil2.html"><div class="st">★</div><h3>Teil 2: Verschiebung in y-Richtung</h3><div class="tm"><span class="term">f(x) = <span class="frac"><span>1</span><span>x</span></span> + c</span></div></a><a class="tcard" href="teil1.html"><div class="st">★★</div><h3>Teil 1: Verschiebung in x-Richtung</h3><div class="tm"><span class="term">f(x) = <span class="frac"><span>1</span><span>x + b</span></span></span></div></a><a class="tcard" href="teil3.html"><div class="st">★★★</div><h3>Teil 3: Strecken und Spiegeln</h3><div class="tm"><span class="term">f(x) = <span class="frac"><span>a</span><span>x</span></span></span></div></a></div>
+<div class="card">Am Freitag <span class="op">erklärt</span> ihr euch in der Dreiergruppe gegenseitig eure Teile. Danach setzen wir alles zusammen: <span class="term">f(x) = <span class="frac"><span>a</span><span>x + b</span></span> + c</span></div>
+</main><footer>Mathe 8 · Kapitel 3</footer></body></html>
