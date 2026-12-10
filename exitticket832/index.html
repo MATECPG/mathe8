@@ -53,6 +53,12 @@ button{font:inherit;color:inherit}
 .tool[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .dot{width:16px;height:16px;border-radius:50%}
 .sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+.timer{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font-weight:800;font-variant-numeric:tabular-nums;font-size:1.15rem;white-space:nowrap}
+.timer.warn{border-color:#e3870b;background:color-mix(in srgb,#e3870b 14%,var(--surface))}
+.timer.over{border-color:#c4402f;background:#c4402f;color:#fff;animation:tpulse 1.2s ease-in-out infinite}
+@keyframes tpulse{50%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){.timer.over{animation:none}}
+@media print{.timer{display:none}}
 
 .card{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px}
 .qnum{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);font-weight:800;margin-right:8px;font-size:.9rem}
@@ -111,6 +117,7 @@ body.finger canvas.pad{touch-action:none}
     <button class="tool" data-tool="eraser" aria-pressed="false">Radierer</button>
     <span class="sep" aria-hidden="true"></span>
     <button class="tool" id="undo">↶ Rückgängig</button>
+    <span class="timer" id="timer" role="timer" aria-live="off" aria-label="Restzeit"><span aria-hidden="true">⏱</span><span id="timerText">5:00</span></span>
   </div>
 
   <section class="card">
@@ -367,6 +374,22 @@ async function buildPage(){
   x.font = `400 18px ${body}`; x.fillStyle = '#9aa8bc'; x.fillText('Hyperbeln · Kapitel 3.2 · Exit-Ticket', M, Hp - 36);
   return { canvas: c, date: d };
 }
+// ---- Timer: 5 Minuten, startet beim Öffnen, übersteht Neuladen (nach 2 h neu) ----
+(() => {
+  const KEY = TICKET.key + '-timer', DUR = 5 * 60 * 1000, now = Date.now();
+  let start = now;
+  try { const v = +localStorage.getItem(KEY); if (v && now - v < 2 * 3600 * 1000 && v <= now) start = v; else localStorage.setItem(KEY, String(now)); } catch (e) {}
+  const el = document.getElementById('timer'), txt = document.getElementById('timerText');
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((start + DUR - Date.now()) / 1000));
+    if (left === 0) { txt.textContent = 'Zeit um!'; el.className = 'timer over'; el.setAttribute('aria-live', 'polite'); return; }
+    txt.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    el.className = 'timer' + (left <= 60 ? ' warn' : '');
+    setTimeout(tick, 250);
+  };
+  tick();
+})();
+
 async function savePdf(){
   const msg = $('#saveMsg'); msg.className = 'msg'; msg.textContent = 'PDF wird erstellt …';
   const filled = Object.values(S.pads).some(a => a && a.length);
