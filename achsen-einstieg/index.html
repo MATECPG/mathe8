@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.3 Schnittpunkte mit den Achsen: Einstieg und Erarbeitung</title>
+<style>
+:root { --sage:#6F8F72; --sage-d:#4E6B52; --sage-l:#EDF3EC; --berry:#B8433A; --berry-l:#F8E9E6; --gold:#E2B64E; --gold-l:#FBF3DC; --ink:#24302A; --grey:#8A918C; --grey-l:#EEF0EE; }
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; background:#fff; color:var(--ink); font-family:"Nunito Sans","Avenir Next","Segoe UI",system-ui,sans-serif; }
+.slide { display:none; height:100vh; padding:3vh 4vw; flex-direction:column; }
+.slide.on { display:flex; }
+h1 { font-size:5vh; margin:0 0 1.5vh; color:var(--sage-d); }
+h2 { font-size:4vh; margin:0 0 1vh; color:var(--sage-d); }
+p, li { font-size:3.2vh; line-height:1.45; margin:.6vh 0; }
+.frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.1; margin:0 .15em; }
+.frac > span:first-child { border-bottom:.12em solid currentColor; padding:0 .2em; }
+.term { font-size:9vh; text-align:center; margin:2vh 0; font-weight:600; }
+.round { font-size:2.6vh; color:var(--grey); font-weight:700; letter-spacing:.05em; }
+.corners { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2vw; margin-top:auto; }
+.c { border-radius:14px; padding:1.4vh 1vw; text-align:center; font-size:2.8vh; font-weight:700; border:3px solid; transition:all .3s; }
+.c b { display:block; font-size:5vh; }
+.cA { background:var(--gold-l); border-color:var(--gold); }
+.cB { background:var(--sage-l); border-color:var(--sage); }
+.cC { background:var(--berry-l); border-color:var(--berry); }
+.cD { background:var(--grey-l); border-color:var(--grey); }
+.revealed .c { opacity:.25; }
+.revealed .c.win { opacity:1; transform:scale(1.07); box-shadow:0 0 0 5px var(--ink) inset; }
+.mid { flex:1; display:flex; align-items:center; justify-content:center; gap:3vw; min-height:0; }
+.mid svg { height:54vh; width:auto; display:block; }
+.info { font-size:3.2vh; min-width:28vw; }
+.info .pt { font-weight:700; color:var(--ink); }
+.timer { font-size:7vh; font-weight:800; color:var(--berry); min-width:8vw; text-align:center; }
+.bar { display:flex; gap:1vw; justify-content:center; margin:1vh 0; }
+button { font:inherit; font-size:2.6vh; font-weight:700; padding:.8vh 1.6vw; border-radius:10px; border:2px solid var(--sage); background:var(--sage-l); color:var(--sage-d); cursor:pointer; }
+button.main { background:var(--sage); color:#fff; }
+.nav { position:fixed; bottom:1vh; right:1.5vw; font-size:1.8vh; color:var(--grey); }
+.big4 { display:grid; grid-template-columns:1fr 1fr; gap:2vh 2vw; flex:1; }
+.big4 .c { display:flex; flex-direction:column; justify-content:center; font-size:4vh; }
+.big4 .c b { font-size:9vh; }
+.box { background:var(--sage-l); border-left:8px solid var(--sage); padding:1.5vh 2vw; border-radius:10px; margin:1vh 0; }
+.ask { background:var(--gold-l); border-left:8px solid var(--gold); padding:1.5vh 2vw; border-radius:10px; margin:1vh 0; }
+.hidden { visibility:hidden; }
+.tps { display:flex; gap:1.5vw; margin:1vh 0; }
+.tp { flex:1; border:3px dashed var(--gold); border-radius:12px; padding:1.2vh 1.2vw; background:#fff; cursor:pointer; font-size:3vh; }
+.tp .t { display:none; margin-top:.6vh; }
+.tp.open { background:var(--gold-l); border-style:solid; }
+.tp.open .t { display:block; }
+.tp b { color:#9a7417; }
+.clock { font-size:6vh; font-weight:800; color:var(--berry); }
+.phase { display:flex; align-items:center; gap:2vw; }
+.phase .tag { background:var(--sage); color:#fff; border-radius:10px; padding:.6vh 1.2vw; font-size:3vh; font-weight:800; }
+.steps p { font-size:3.4vh; margin:.4vh 0; }
+.stp { opacity:0; transition:opacity .3s; }
+.stp.show { opacity:1; }
+.eq { display:grid; grid-template-columns:auto auto 1fr; column-gap:1.5vw; row-gap:.4vh; align-items:center; font-size:3.4vh; }
+.eq .l { text-align:right; } .eq .o { color:var(--berry); font-weight:700; } .eq .n { color:var(--grey); font-size:2.4vh; font-style:italic; }
+.warn { background:var(--berry-l); border-left:8px solid var(--berry); padding:1vh 1.5vw; border-radius:10px; font-size:3vh; }
+
+.rd .mid svg { height:40vh; }
+.rd .term { margin:1vh 0; }
+.revealed [data-reveal] { display:none; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="nav">← → blättern · Leertaste: Auflösen bzw. nächster Schritt</div>
+<script>
+// Runden: Term f(x) = a/(x+b) + c
+const R = [
+  { a:1, b:-2, c:1 },
+  { a:2, b:1, c:0 },
+  { a:1, b:0, c:2 },
+  { a:-3, b:0, c:0 },
+  { a:2, b:4, c:-1 },
+  { a:4, b:-2, c:0 },
+  { a:2, b:0, c:-1 },
+  { a:1, b:1, c:-1, trick:true },
+];
+const fmt = v => (Math.round(v*100)/100).toString().replace(".", ",").replace("-", "−");
+function termHTML({a,b,c}) {
+  const num = (a<0 ? "" : "") + Math.abs(a);
+  const den = b===0 ? "x" : "x " + (b>0 ? "+ " : "− ") + Math.abs(b);
+  let s = "f(x) = " + (a<0 ? "−" : "") + `<span class="frac"><span>${num}</span><span>${den}</span></span>`;
+  if (c) s += (c>0 ? " + " : " − ") + fmt(Math.abs(c));
+  return s;
+}
+function pts({a,b,c}) {
+  const sy = b===0 ? null : a/b + c;            // f(0)
+  const sx = c===0 ? null : -a/c - b;           // a/(x+b) = -c
+  return { sy, sx };
+}
+function corner(r) { const {sy,sx} = pts(r); return sy!==null && sx!==null ? "A" : sy!==null ? "B" : sx!==null ? "C" : "D"; }
+function svgGraph(r, opt={}) {
+  const W=480, X0=-6, X1=6, Y0=-6, Y1=6, s=W/(X1-X0+1), H=(Y1-Y0+1)*s;
+  const px = x => (x-X0+0.5)*s, py = y => (Y1-y+0.5)*s;
+  let g = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let k=X0;k<=X1;k++) g += `<line x1="${px(k)}" y1="${py(Y1+0.4)}" x2="${px(k)}" y2="${py(Y0-0.4)}" stroke="#E6E1D6" stroke-width="1"/>`;
+  for (let k=Y0;k<=Y1;k++) g += `<line x1="${px(X0-0.4)}" y1="${py(k)}" x2="${px(X1+0.4)}" y2="${py(k)}" stroke="#E6E1D6" stroke-width="1"/>`;
+  g += `<line x1="${px(X0-0.4)}" y1="${py(0)}" x2="${px(X1+0.45)}" y2="${py(0)}" stroke="#222" stroke-width="1.6"/><line x1="${px(0)}" y1="${py(Y0-0.4)}" x2="${px(0)}" y2="${py(Y1+0.45)}" stroke="#222" stroke-width="1.6"/>`;
+  g += `<text x="${px(X1+0.3)}" y="${py(-0.6)}" font-size="16" font-style="italic">x</text><text x="${px(0.25)}" y="${py(Y1+0.2)}" font-size="16" font-style="italic">y</text>`;
+  for (let k=X0;k<=X1;k++) if (k && k%2===0) g += `<text x="${px(k)}" y="${py(-0.7)}" font-size="13" text-anchor="middle" fill="#555">${fmt(k)}</text>`;
+  for (let k=Y0;k<=Y1;k++) if (k && k%2===0) g += `<text x="${px(-0.25)}" y="${py(k)+5}" font-size="13" text-anchor="end" fill="#555">${fmt(k)}</text>`;
+  const {a,b,c} = r;
+  g += `<line x1="${px(-b)}" y1="${py(Y1+0.4)}" x2="${px(-b)}" y2="${py(Y0-0.4)}" stroke="#B8433A" stroke-width="1.6" stroke-dasharray="7 5"/>`;
+  g += `<line x1="${px(X0-0.4)}" y1="${py(c)}" x2="${px(X1+0.4)}" y2="${py(c)}" stroke="#B8433A" stroke-width="1.6" stroke-dasharray="7 5"/>`;
+  for (const [lo,hi] of [[X0-0.4, -b-1e-3],[-b+1e-3, X1+0.4]]) {
+    let d="", pen=false;
+    for (let i=0;i<=800;i++) { const x=lo+(hi-lo)*i/800, y=a/(x+b)+c;
+      if (y<Y0-0.5 || y>Y1+0.5) { pen=false; continue; }
+      d += (pen?"L":"M") + px(x).toFixed(1) + " " + py(y).toFixed(1) + " "; pen=true; }
+    g += `<path d="${d}" fill="none" stroke="#3F7F4F" stroke-width="3.5"/>`;
+  }
+  if (opt.points) { const {sy,sx} = pts(r);
+    if (sy!==null) g += `<circle cx="${px(0)}" cy="${py(sy)}" r="7" fill="#E2B64E" stroke="#222" stroke-width="1.2"/>`;
+    if (sx!==null) g += `<circle cx="${px(sx)}" cy="${py(0)}" r="7" fill="#E2B64E" stroke="#222" stroke-width="1.2"/>`;
+  }
+  return g + "</svg>";
+}
+const CORN = `<div class="corners"><div class="c cA" data-k="A"><b>A</b>beide Achsen</div><div class="c cB" data-k="B"><b>B</b>nur die y-Achse</div><div class="c cC" data-k="C"><b>C</b>nur die x-Achse</div><div class="c cD" data-k="D"><b>D</b>keine Achse</div></div>`;
+const slides = [];
+slides.push(`<h1>Vier Ecken: Wo trifft die Hyperbel die Achsen?</h1>
+<div class="big4"><div class="c cA"><b>A</b>beide Achsen</div><div class="c cB"><b>B</b>nur die y-Achse</div><div class="c cC"><b>C</b>nur die x-Achse</div><div class="c cD"><b>D</b>keine Achse</div></div>
+<p style="text-align:center;margin-top:1.5vh">Du siehst einen Funktionsterm. Denk an die Asymptoten. <b>Stell</b> dich in die passende Ecke. Du hast 15 Sekunden.</p>`);
+R.forEach((r,i) => {
+  const {sy,sx} = pts(r);
+  const info = [sy!==null ? `<p>Schnittpunkt mit der y-Achse: <span class="pt">(0 | ${fmt(sy)})</span></p>` : `<p>kein Schnittpunkt mit der y-Achse</p>`,
+                sx!==null ? `<p>Schnittpunkt mit der x-Achse: <span class="pt">(${fmt(sx)} | 0)</span></p>` : `<p>kein Schnittpunkt mit der x-Achse</p>`].join("")
+             + (r.trick ? `<p style="color:var(--berry);font-weight:700">Trick: Beide Schnittpunkte sind derselbe Punkt, der Ursprung!</p>` : "");
+  slides.push(`<div class="round">RUNDE ${i+1} VON ${R.length}${r.trick ? " · BONUS" : ""}</div>
+  <div class="term">${termHTML(r)}</div>
+  <div class="bar"><span class="timer" data-t>15</span><button class="main" data-reveal>Auflösen</button></div>
+  <div class="mid hidden" data-mid><div>${svgGraph(r,{points:true})}</div><div class="info">${info}</div></div>
+  ${CORN.replace('data-k="'+corner(r)+'"', 'data-k="'+corner(r)+'" data-win')}`);
+});
+slides.push(`<h1>Was fällt euch auf?</h1>
+<div class="ask"><p><b>Vergleicht</b> die Terme aus den Ecken B, C und D. Woran erkennt man am Term, dass eine Achse <b>nicht</b> getroffen wird?</p></div>
+<div class="box hidden" data-mid><p>Ohne <b>+ b</b> im Nenner (b = 0): Die y-Achse ist Asymptote → kein Schnittpunkt mit der y-Achse.</p>
+<p>Ohne <b>+ c</b> hinten (c = 0): Die x-Achse ist Asymptote → kein Schnittpunkt mit der x-Achse.</p></div>
+<div class="bar"><button data-reveal>Auflösen</button></div>`);
+slides.push(`<h1>Und wo genau?</h1>
+<div class="mid"><div>${svgGraph({a:6,b:2,c:-4})}</div>
+<div class="info"><div class="term" style="font-size:6vh;text-align:left">${termHTML({a:6,b:2,c:-4})}</div>
+<div class="ask"><p><b>Lies</b> die Schnittpunkte mit den Achsen <b>ab</b>.</p><p>Wie genau geht das?</p></div>
+<div class="box"><p>Erinnert euch an Kapitel 1.3: Wie habt ihr die Schnittpunkte bei Geraden <b>berechnet</b>?</p></div></div></div>`);
+
+slides.push(`<div class="phase"><span class="tag">THINK · allein</span><span class="clock" data-clock="180">3:00</span><button data-start>Start</button></div>
+<div class="term" style="font-size:6vh">f(x) = <span class="frac"><span>6</span><span>x + 2</span></span> − 4</div>
+<div class="ask"><p>1. <b>Schreibe</b> ins Heft: Welche Koordinate ist bei jedem Punkt auf der y-Achse 0? Welche bei jedem Punkt auf der x-Achse?</p>
+<p>2. <b>Berechne</b> f(0). <b>Gib</b> den Schnittpunkt mit der y-Achse <b>an</b>.</p>
+<p>3. <b>Schreibe</b> die Gleichung für den Schnittpunkt mit der x-Achse <b>auf</b>.</p></div>`);
+slides.push(`<div class="phase"><span class="tag">PAIR · zu zweit</span><span class="clock" data-clock="300">5:00</span><button data-start>Start</button></div>
+<div class="ask"><p><b>Vergleicht</b> eure Ergebnisse. <b>Löst</b> dann gemeinsam die Gleichung</p><div class="term" style="font-size:6vh;margin:.5vh 0"><span class="frac"><span>6</span><span>x + 2</span></span> − 4 = 0</div>
+<p>Ihr hängt fest? <b>Tippt</b> auf einen Tipp. Nehmt immer nur den nächsten.</p></div>
+<div class="tps"><div class="tp"><b>Tipp 1</b><div class="t">Bringt die − 4 auf die andere Seite. Dann steht der Bruch allein.</div></div>
+<div class="tp"><b>Tipp 2</b><div class="t">Multipliziert beide Seiten mit dem Nenner (x + 2). Der Bruch verschwindet.</div></div>
+<div class="tp"><b>Tipp 3</b><div class="t">Multipliziert die Klammer aus: 4 · (x + 2) = 4x + 8. Löst dann nach x auf.</div></div></div>
+<p style="font-size:2.6vh;color:var(--grey)">Fertig? <b>Kontrolliert</b> am Graphen: Passen eure Punkte?</p>`);
+slides.push(`<div class="phase"><span class="tag">SHARE · Lösung</span><span style="font-size:2.6vh;color:var(--grey)">Leertaste: nächster Schritt</span></div>
+<div class="mid" style="justify-content:space-between;align-items:flex-start"><div class="steps" style="flex:1">
+<p class="stp" data-step><b>Schnittpunkt mit der y-Achse:</b> x = 0 einsetzen</p>
+<p class="stp" data-step>f(0) = <span class="frac"><span>6</span><span>0 + 2</span></span> − 4 = 3 − 4 = −1 &nbsp;→&nbsp; <b>S<sub>y</sub>(0 | −1)</b></p>
+<p class="stp" data-step style="margin-top:1.5vh"><b>Schnittpunkt mit der x-Achse:</b> f(x) = 0 setzen</p>
+<div class="eq">
+<span class="l stp" data-step><span class="frac"><span>6</span><span>x + 2</span></span> − 4 = 0</span><span class="o stp" data-same>| + 4</span><span class="n stp" data-same>Bruchterm isolieren</span>
+<span class="l stp" data-step><span class="frac"><span>6</span><span>x + 2</span></span> = 4</span><span class="o stp" data-same>| · (x + 2)</span><span class="n stp" data-same>mit dem Nenner multiplizieren</span>
+<span class="l stp" data-step>6 = 4 · (x + 2)</span><span class="o stp" data-same></span><span class="n stp" data-same>ausmultiplizieren</span>
+<span class="l stp" data-step>6 = 4x + 8</span><span class="o stp" data-same>| − 8</span><span class="n stp" data-same></span>
+<span class="l stp" data-step>−2 = 4x</span><span class="o stp" data-same>| : 4</span><span class="n stp" data-same></span>
+<span class="l stp" data-step>x = −0,5</span><span class="o stp" data-same></span><span class="n stp" data-same></span>
+</div>
+<p class="stp" data-step style="margin-top:1vh"><b>S<sub>x</sub>(−0,5 | 0)</b> &nbsp; Eine Gleichung mit x im Nenner heißt <b>Bruchgleichung</b>.</p>
+<div class="warn stp" data-step style="margin-top:1vh"><b>Achtung Falle:</b> „Nenner = 0“ liefert x = −2. Dort liegt die Asymptote, kein Schnittpunkt!</div>
+</div><div class="stp" data-step>${svgGraph({a:6,b:2,c:-4},{points:true})}</div></div>`);
+
+const app = document.getElementById("app");
+app.innerHTML = slides.map((s,i) => `<section class="slide${s.includes('class="round"') ? " rd" : ""}" id="s${i}">${s}</section>`).join("");
+let cur = 0, tId = null;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length-1, i));
+  document.querySelectorAll(".slide").forEach((el,k) => el.classList.toggle("on", k===cur));
+  clearInterval(tId);
+  const el = document.getElementById("s"+cur), t = el.querySelector("[data-t]");
+  if (t && !el.classList.contains("revealed")) { let n = 15; t.textContent = n; tId = setInterval(() => { n--; t.textContent = n > 0 ? n : "Los!"; if (n <= 0) clearInterval(tId); }, 1000); }
+}
+function reveal() {
+  const el = document.getElementById("s"+cur); clearInterval(tId);
+  el.classList.add("revealed"); el.querySelectorAll("[data-mid]").forEach(m => m.classList.remove("hidden"));
+  el.querySelectorAll("[data-win]").forEach(w => w.classList.add("win"));
+  const t = el.querySelector("[data-t]"); if (t) t.textContent = "";
+}
+
+function nextStep(el) {
+  const st = [...el.querySelectorAll("[data-step]")].find(x => !x.classList.contains("show"));
+  if (!st) return false;
+  st.classList.add("show");
+  let n = st.nextElementSibling;
+  while (n && n.hasAttribute("data-same")) { n.classList.add("show"); n = n.nextElementSibling; }
+  return true;
+}
+let clk = null;
+document.addEventListener("click", e => {
+  const tp = e.target.closest(".tp"); if (tp) tp.classList.add("open");
+  const sb = e.target.closest("[data-start]");
+  if (sb) { const c = sb.parentElement.querySelector("[data-clock]"); let n = +c.dataset.clock; clearInterval(clk);
+    clk = setInterval(() => { n--; c.textContent = Math.floor(n/60) + ":" + String(n%60).padStart(2,"0"); if (n <= 0) { clearInterval(clk); c.textContent = "Zeit!"; } }, 1000); }
+});
+document.addEventListener("click", e => { if (e.target.closest("[data-reveal]")) reveal(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === "PageDown") show(cur+1);
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") show(cur-1);
+  else if (e.key === " " || e.key === "Enter") { e.preventDefault(); const el = document.getElementById("s"+cur); if (nextStep(el)) return; el.classList.contains("revealed") || !el.querySelector("[data-reveal]") ? show(cur+1) : reveal(); }
+});
+show(0);
+</script>
+</body>
+</html>
