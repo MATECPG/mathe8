@@ -100,6 +100,22 @@ body.finger canvas.pad{touch-action:none}
 .msg.good{color:var(--ok)} .msg.bad{color:var(--red)}
 .ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.95rem}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.phone-only{display:none}
+.qnum{flex-shrink:0}
+@media (max-width:600px){
+  .wrap{padding-left:10px;padding-right:10px}
+  .toolbar{gap:5px;padding:6px}
+  .tool{padding:6px 9px;min-width:44px;justify-content:center;flex-shrink:0}
+  .tool .lbl{display:none}
+  .toolbar .sep{display:none}
+  .timer{padding:6px 8px;font-size:1rem;flex-shrink:0}
+  .timer>span[aria-hidden]{display:none}
+  body.phone .phone-only{display:block}
+  body.phone .pen-only{display:none}
+  body.phone .card{padding:14px 22px}
+  .qhead p{font-size:1rem}
+}
+
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.92em;margin:0 2px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
 </style>
 
@@ -107,16 +123,17 @@ body.finger canvas.pad{touch-action:none}
   <header style="display:grid;gap:4px">
     <span class="eyebrow">Mathematik · Exit-Ticket</span>
     <h1>3.3 Schnittpunkte mit den Koordinatenachsen</h1>
-    <p class="hint">✏️ Schreibe <b>mit dem Stift</b> direkt in die weißen Felder. Mit dem Finger kannst du die Seite verschieben, aber nicht schreiben. Am Ende schätzt du dich selbst ein und speicherst dein Ticket als PDF.</p>
+    <p class="hint phone-only">📱 Am Handy schreibst du <b>mit dem Finger</b>. Zum Blättern wischst du neben den Feldern.</p>
+    <p class="hint pen-only">✏️ Schreibe <b>mit dem Stift</b> direkt in die weißen Felder. Mit dem Finger kannst du die Seite verschieben, aber nicht schreiben. Am Ende schätzt du dich selbst ein und speicherst dein Ticket als PDF.</p>
   </header>
 
   <div class="toolbar" role="toolbar" aria-label="Schreibwerkzeuge">
-    <button class="tool" data-tool="pen" data-color="#1b2a44" aria-pressed="true"><span class="dot" style="background:#1b2a44"></span>Stift</button>
-    <button class="tool" data-tool="pen" data-color="#1f5fbf" aria-pressed="false"><span class="dot" style="background:#1f5fbf"></span>Blau</button>
-    <button class="tool" data-tool="pen" data-color="#c4402f" aria-pressed="false"><span class="dot" style="background:#c4402f"></span>Rot</button>
+    <button class="tool" data-tool="pen" data-color="#1b2a44" aria-pressed="true"><span class="dot" style="background:#1b2a44"></span><span class="lbl">Stift</span></button>
+    <button class="tool" data-tool="pen" data-color="#1f5fbf" aria-pressed="false"><span class="dot" style="background:#1f5fbf"></span><span class="lbl">Blau</span></button>
+    <button class="tool" data-tool="pen" data-color="#c4402f" aria-pressed="false"><span class="dot" style="background:#c4402f"></span><span class="lbl">Rot</span></button>
     <button class="tool" data-tool="eraser" aria-pressed="false">Radierer</button>
     <span class="sep" aria-hidden="true"></span>
-    <button class="tool" id="undo">↶ Rückgängig</button>
+    <button class="tool" id="undo" aria-label="Rückgängig">↶<span class="lbl"> Rückgängig</span></button>
     <span class="timer" id="timer" role="timer" aria-live="off" aria-label="Restzeit"><span aria-hidden="true">⏱</span><span id="timerText">5:00</span></span>
   </div>
 
@@ -168,9 +185,12 @@ const TICKET = {
 const LEVELS = [{ v: 'sicher', c: 'g', col: '#1f7d52', bg: '#e3f4ea' }, { v: 'mit Hilfe', c: 'y', col: '#8a6a00', bg: '#fff3c2' }, { v: 'noch nicht', c: 'r', col: '#c4402f', bg: '#fbe7e3' }];
 
 /* ---------- Speichern im Browser (nur Komfort) ---------- */
-let S = { pads: {}, self: {}, finger: false };
+let S = { pads: {}, self: {}, finger: null, phone: null };
 try { const r = localStorage.getItem(TICKET.key); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) {}
 let saveT = null;
+if (S.phone === null) S.phone = matchMedia('(max-width:600px)').matches;
+if (S.finger === null) S.finger = S.phone && matchMedia('(pointer:coarse)').matches;
+document.body.classList.toggle('phone', !!S.phone);
 const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(TICKET.key, JSON.stringify(S)); } catch (e) {} }, 300); };
 
 /* ---------- Schreibfelder ---------- */
@@ -182,6 +202,8 @@ const PADS = {
   gleichung: { w: 1000, h: 130, bg: 'line' },
   ergebnis: { w: 1000, h: 130, bg: 'line' },
 };
+// Handy: Rechenfeld hoch statt breit, damit man mit dem Finger rechnen kann
+if (S.phone) PADS.rechnung = { w: 500, h: 600, bg: 'karo' };
 let tool = { kind: 'pen', color: '#1b2a44' };
 const undoStack = [];
 function drawBg(ctx, P){
@@ -266,7 +288,7 @@ let penDown = false, toastT = null, lastHint = 0;
 function fingerHint(){
   const now = Date.now(); if (now - lastHint < 2500) return; lastHint = now;
   let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
-  t.textContent = '✏️ Bitte schreibe mit dem Stift. Mit dem Finger kannst du nur scrollen.'; t.hidden = false;
+  t.textContent = '✏️ Bitte schreibe mit dem Stift. Ohne Stift: Setze unten das Häkchen „Schreiben mit dem Finger erlauben“.'; t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600);
 }
 document.body.classList.toggle('finger', !!S.finger);
@@ -296,7 +318,7 @@ $$('#selfRows input').forEach(i => i.addEventListener('change', () => { S.self[i
 $('#resetAll').addEventListener('click', () => { $('#resetAsk').hidden = false; });
 $('#resetNo').addEventListener('click', () => { $('#resetAsk').hidden = true; });
 $('#resetYes').addEventListener('click', () => {
-  S = { pads: {}, self: {}, finger: S.finger }; persist(); undoStack.length = 0;
+  S = { pads: {}, self: {}, finger: S.finger, phone: S.phone }; persist(); undoStack.length = 0;
   Object.keys(PADS).forEach(id => { renderInk(id); paint(id); });
   $$('#selfRows input').forEach(i => i.checked = false); $('#resetAsk').hidden = true;
 });
@@ -336,7 +358,7 @@ async function buildPage(){
   { const y0 = y; x.font = `400 24px ${body}`; x.fillStyle = '#1b2a44'; x.fillText('Lücke ①', M + 50, y + 50); pad('luecke1', M + 160, 360); y = y0;
     x.font = `400 24px ${body}`; x.fillStyle = '#1b2a44'; x.fillText('Lücke ②', M + 560, y + 50); pad('luecke2', M + 670, 360); y += 50; }
   qhead('2', TICKET.q2); y += 14;
-  pad('rechnung', M, 600); y += 14;
+  pad('rechnung', M, S.phone ? 300 : 600); y += 14;
   x.font = `36px ${math}`; x.fillStyle = '#1b2a44'; x.fillText('S', M + 40, y + 56); x.font = `italic 24px ${math}`; x.fillText('y', M + 62, y + 66); x.font = `36px ${math}`; x.fillText('(', M + 76, y + 56);
   pad('gleichung', M + 160, 600); y += 10;
   x.font = `36px ${math}`; x.fillStyle = '#1b2a44'; x.fillText('S', M + 40, y + 56); x.font = `italic 24px ${math}`; x.fillText('x', M + 62, y + 66); x.font = `36px ${math}`; x.fillText('(', M + 76, y + 56);
